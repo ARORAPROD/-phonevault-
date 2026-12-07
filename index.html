@@ -962,6 +962,14 @@ function toggleTask(id){vibrate(20);const t=(tasks[selectedDay]||[]).find(x=>x.i
 function quickAdd(){const i=document.getElementById('quickAddInput'),t=i.value.trim();if(!t)return;const n=new Date(),tm=n.getHours().toString().padStart(2,'0')+':'+n.getMinutes().toString().padStart(2,'0');if(!tasks[selectedDay])tasks[selectedDay]=[];tasks[selectedDay].push({id:Date.now(),title:t,type:'other',startTime:tm,endTime:tm,duration:30,priority:'medium',repeatDays:[],completed:false});i.value='';vibrate(20);saveAllData();renderPlanner();showToast('✅','Задача добавлена!')}
 
 // ===== МОДАЛКА ЗАДАЧИ =====
+function toggleNoDuration(){
+    vibrate(20);
+    noDurationMode=!noDurationMode;
+    const toggle=document.getElementById('noDurationToggle');
+    const durSection=document.getElementById('durationSection');
+    if(noDurationMode){toggle.classList.add('active');durSection.style.display='block'}
+    else{toggle.classList.remove('active');durSection.style.display='none'}
+}
 function openTaskModal(){vibrate(20);document.getElementById('taskModalTitle').textContent='Новая задача ✏️';document.getElementById('taskTitle').value='';document.getElementById('taskStartTime').value='08:30';document.getElementById('taskEndTime').value='15:20';selectedTaskType='study';selectedPriority='medium';updateCalculatedDuration();renderTypeSelector();renderPrioritySelector();document.querySelectorAll('[data-repeat]').forEach(b=>b.classList.remove('selected'));document.getElementById('taskModal').classList.add('active')}
 function closeTaskModal(){document.getElementById('taskModal').classList.remove('active')}
 function updateCalculatedDuration(){const start=document.getElementById('taskStartTime').value;const end=document.getElementById('taskEndTime').value;if(!start||!end)return;const[startH,startM]=start.split(':').map(Number);const[endH,endM]=end.split(':').map(Number);let startMin=startH*60+startM;let endMin=endH*60+endM;if(endMin<startMin)endMin+=24*60;const diff=endMin-startMin;const h=Math.floor(diff/60);const m=diff%60;let durationText='';if(h>0&&m>0)durationText=h+'ч '+m+'мин';else if(h>0)durationText=h+'ч';else durationText=m+'мин';document.getElementById('calculatedDuration').textContent=start+' - '+end+' → '+durationText}
