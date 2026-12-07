@@ -566,7 +566,22 @@ h3{font-size:1rem;font-weight:800;margin-bottom:0.75rem;letter-spacing:-0.5px}
                 </div>
             </div>
             <div class="duration-total" id="calculatedDuration">08:30 - 15:20 → 6ч 50мин</div>
+      <div id="durationSection" style="margin-bottom:1.25rem;display:none">
+    <span class="form-label">Длительность (для событий)</span>
+    <div class="duration-row">
+        <div class="duration-field">
+            <input type="number" id="taskHours" class="duration-field-input" value="0" min="0" max="8" inputmode="numeric">
+            <div class="duration-field-label">час</div>
         </div>
+        <div class="duration-separator">:</div>
+        <div class="duration-field">
+            <input type="number" id="taskMinutes" class="duration-field-input" value="30" min="0" max="59" inputmode="numeric">
+            <div class="duration-field-label">мин</div>
+        </div>
+    </div>
+</div>
+
+          </div>
         <div style="margin-bottom:1.25rem">
             <span class="form-label">Повтор</span>
             <div style="display:flex;justify-content:space-around">
