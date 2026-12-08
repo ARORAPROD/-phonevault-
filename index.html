@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#101014">
+<title>PhoneVault</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--base:16px;--r-card:20px;--r-btn:14px;--r-pill:100px;
+/* ═ Тёмная тема (по умолчанию) ═ */
+--bg:#101014;--bg2:#16161c;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.075);
+--line:rgba(255,255,255,.07);--txt:#eef0f4;--dim:rgba(235,238,245,.5);
+--acc:#7b8cff;--acc-soft:rgba(123,140,255,.14);
+--ok:#34c98e;--ok-soft:rgba(52,201,142,.13);
+--warn:#e8a13c;--warn-soft:rgba(232,161,60,.14);
+--bad:#e5484d;--bad-soft:rgba(229,72,77,.13);
+--gold:#d9a83e;--gold-soft:rgba(217,168,62,.13);
+--sh:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+--sheet:rgba(22,22,28,.92);}
+html[data-theme="light"]{
+ --bg:#f4f4f6;--bg2:#ffffff;--card:#ffffff;--card2:#f1f1f4;
+ --line:rgba(20,22,30,.08);--txt:#1b1d24;--dim:rgba(27,29,36,.5);
+ --acc:#5b6cff;--acc-soft:rgba(91,108,255,.1);
+ --ok:#1a9e6e;--ok-soft:rgba(26,158,110,.1);
+ --warn:#c07d1f;--warn-soft:rgba(192,125,31,.11);
+ --bad:#d33a3f;--bad-soft:rgba(211,58,63,.1);
+ --gold:#a67c1a;--gold-soft:rgba(166,124,26,.11);
+ --sh:0 1px 2px rgba(20,22,30,.06),0 8px 24px rgba(20,22,30,.06);
+ --sheet:rgba(255,255,255,.96);}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{font-size:var(--base);}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',sans-serif;
+overflow-x:hidden;min-height:100vh;-webkit-font-smoothing:antialiased;user-select:none;
+transition:background .3s,color .3s;}
+input,button,textarea{font-family:inherit;-webkit-appearance:none;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+background:radial-gradient(60% 40% at 80% -10%,var(--acc-soft),transparent 70%);}
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;
+padding:calc(env(safe-area-inset-top) + .8rem) 1rem calc(6.2rem + env(safe-area-inset-bottom));}
+.page{display:none;animation:fadeInUp .35s ease both;}
+.page.active{display:block;}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.num{font-variant-numeric:tabular-nums;}
+/* ── Шапка ── */
+.h-title{font-size:1.6rem;font-weight:800;letter-spacing:-.03em;}
+.h-sub{color:var(--dim);font-size:.8rem;margin-top:.15rem;}
+.h-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;}
+.greet{font-size:.8rem;color:var(--dim);margin-bottom:.9rem;}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-pill);
+padding:.4rem .8rem;font-size:.75rem;font-weight:700;white-space:nowrap;}
+/* ── Карточки ── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
+padding:1rem;margin-bottom:.9rem;}
+html[data-theme="light"] .card{box-shadow:var(--sh);}
+.card h3{font-size:.92rem;font-weight:700;margin-bottom:.7rem;}
+.sec-lbl{font-size:.72rem;font-weight:800;color:var(--dim);text-transform:uppercase;
+letter-spacing:.08em;margin:1.2rem 0 .5rem .3rem;}
+/* ── Прогресс ── */
+.bar{height:.4rem;background:var(--card2);border-radius:var(--r-pill);overflow:hidden;margin-top:.5rem;position:relative;}
+.bar>i{display:block;height:100%;border-radius:var(--r-pill);background:var(--acc);transition:width .5s ease;position:relative;}
+.bar>i.gold{background:var(--gold);} .bar>i.ok{background:var(--ok);}
+.bar>i::after{content:'';position:absolute;inset:0;
+background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.25) 50%,transparent 75%);
+transform:translateX(-100%);animation:shimmer 2.6s infinite;}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+.ring-wrap{display:flex;justify-content:center;margin:1.1rem 0 .6rem;}
+.ring{position:relative;width:12.5rem;height:12.5rem;}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);}
+.ring circle{fill:none;stroke-width:8;stroke-linecap:round;}
+.ring .bgc{stroke:var(--card2);}
+.ring .fgc{stroke:var(--acc);transition:stroke-dashoffset .6s ease;}
+.ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.ring .num{font-size:2.3rem;font-weight:800;letter-spacing:-.03em;}
+.ring .cap{color:var(--dim);font-size:.72rem;margin-top:.25rem;}
+/* ── Кнопки ── */
+.btn{border:none;border-radius:var(--r-btn);color:var(--txt);font-weight:700;font-size:.92rem;
+padding:.85rem 1rem;background:var(--card2);width:100%;transition:transform .12s ease,opacity .2s;}
+.btn:active{transform:scale(.96);}
+.btn.acc{background:var(--acc);color:#fff;}
+.btn.gold{background:var(--gold);color:#201500;}
+.btn.ok{background:var(--ok);color:#fff;}
+.btn.bad{background:var(--bad);color:#fff;}
+.btn.ghost{background:transparent;border:1px solid var(--line);}
+.btn.big{font-size:1rem;padding:1rem;border-radius:var(--r-pill);}
+.btn.sm{padding:.6rem .8rem;font-size:.83rem;}
+.btn:disabled{opacity:.4;}
+/* ── Статистика ── */
+.stat-grid{display:grid;gap:.55rem;margin-top:.9rem;}
+.g2{grid-template-columns:1fr 1fr;} .g3{grid-template-columns:repeat(3,1fr);}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-btn);
+padding:.75rem;text-align:center;}
+.stat .v{font-size:1.15rem;font-weight:800;}
+.stat .v.ok{color:var(--ok);} .stat .v.bad{color:var(--bad);} .stat .v.gold{color:var(--gold);}
+.stat .l{color:var(--dim);font-size:.68rem;margin-top:.2rem;}
+/* ── Фокус ── */
+.durs{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1rem 0;}
+.dur{padding:.7rem 0;border-radius:var(--r-btn);text-align:center;font-weight:700;font-size:.86rem;
+background:var(--card2);border:1px solid var(--line);transition:all .2s;}
+.dur.active{background:var(--acc);border-color:transparent;color:#fff;}
+.dur:active{transform:scale(.94);}
+.q-item{display:flex;align-items:center;gap:.7rem;background:var(--card2);border-radius:var(--r-btn);
+padding:.7rem .8rem;margin-bottom:.45rem;}
+.q-item .ic{font-size:1.1rem;}
+.q-item .t{flex:1;font-size:.82rem;font-weight:600;}
+.q-item.done{opacity:.45;} .q-item.done .t{text-decoration:line-through;}
+.q-xp{font-size:.7rem;font-weight:800;color:var(--gold);background:var(--gold-soft);
+border-radius:var(--r-pill);padding:.22rem .55rem;}
+/* ── Сад ── */
+.tree-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;}
+.cell{aspect-ratio:1;background:var(--card2);border-radius:var(--r-btn);display:flex;
+align-items:center;justify-content:center;font-size:1.4rem;transition:transform .15s;}
+.cell.healthy{background:var(--ok-soft);}
+.cell.withered{opacity:.35;filter:grayscale(1);}
+.cell:active{transform:scale(.9);}
+/* ── Деньги ── */
+.balance-card{background:linear-gradient(135deg,#e3b95c,#c08a22);border-radius:var(--r-card);
+padding:1.2rem;color:#241703;position:relative;overflow:hidden;margin-bottom:.9rem;}
+.balance-card .lbl{font-size:.72rem;font-weight:800;opacity:.7;letter-spacing:.06em;}
+.balance-card .sum{font-size:3.2rem;font-weight:900;letter-spacing:-.03em;line-height:1.15;}
+.balance-card .cur{font-size:1.3rem;font-weight:800;}
+.delta-ind{position:absolute;top:1rem;right:1rem;background:rgba(0,0,0,.18);
+border-radius:var(--r-pill);padding:.3rem .7rem;font-size:.8rem;font-weight:800;
+opacity:0;transform:translateY(-6px);transition:all .3s;}
+.delta-ind.show{opacity:1;transform:none;}
+.pop{position:absolute;font-weight:900;font-size:1.2rem;pointer-events:none;animation:popUp 1s ease forwards;}
+@keyframes popUp{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-3rem)}}
+.pulse{animation:pulseB .4s ease;}
+@keyframes pulseB{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+.grades{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.9rem 0;}
+.grade{border:1px solid var(--line);border-radius:var(--r-btn);padding:.9rem;font-size:1.5rem;
+font-weight:900;background:var(--card);transition:transform .12s;}
+.grade:active{transform:scale(.93);}
+.grade small{display:block;font-size:.7rem;font-weight:700;margin-top:.2rem;}
+.g5{color:var(--ok);background:var(--ok-soft);border-color:transparent;}
+.g4{color:var(--ok);background:transparent;}
+.g3{color:var(--warn);background:var(--warn-soft);border-color:transparent;}
+.g2{color:var(--bad);background:var(--bad-soft);border-color:transparent;}
+.hist-item{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1px solid var(--line);}
+.hist-item:last-child{border-bottom:none;}
+.hist-item .g{width:2rem;height:2rem;border-radius:50%;display:flex;align-items:center;
+justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0;}
+.h-g5{background:var(--ok-soft);color:var(--ok);} .h-g4{background:var(--card2);color:var(--ok);}
+.h-g3{background:var(--warn-soft);color:var(--warn);} .h-g2{background:var(--bad-soft);color:var(--bad);}
+.hist-item .info{flex:1;min-width:0;}
+.hist-item .info .a{font-weight:700;font-size:.88rem;}
+.hist-item .info .b{color:var(--dim);font-size:.68rem;margin-top:.1rem;}
+.del{width:1.8rem;height:1.8rem;border-radius:50%;border:none;background:var(--bad-soft);
+color:var(--bad);font-size:.8rem;font-weight:800;flex-shrink:0;}
+.del:active{transform:scale(.85);}
+/* ── Привычки ── */
+.quote-card{background:var(--gold-soft);border:1px solid var(--line);border-radius:var(--r-card);
+padding:1rem;font-weight:600;font-size:.9rem;color:var(--txt);margin-bottom:.9rem;}
+.quote-card span{opacity:.6;font-size:.72rem;display:block;margin-top:.4rem;}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin-top:.4rem;}
+.hm .d{aspect-ratio:1;border-radius:.45rem;background:var(--card2);}
+.hm .d.l1{background:var(--acc-soft);} .hm .d.l2{opacity:.7;background:var(--acc);}
+.hm .d.l3{background:var(--acc);} .hm .d.l4{background:var(--acc);}
+.hm .cap{text-align:center;font-size:.58rem;color:var(--dim);}
+.ach-scroll{display:flex;gap:.55rem;overflow-x:auto;padding:.3rem 0 .4rem;scrollbar-width:none;}
+.ach-scroll::-webkit-scrollbar{display:none;}
+.ach{flex-shrink:0;width:6rem;text-align:center;background:var(--card2);
+border:1px solid var(--line);border-radius:var(--r-btn);padding:.75rem .4rem;}
+.ach .e{font-size:1.4rem;} .ach .n{font-size:.65rem;font-weight:700;margin-top:.35rem;}
+.ach.locked{opacity:.3;filter:grayscale(1);}
+.ach.unlocked{border-color:var(--gold);}
+.habit{display:flex;align-items:center;gap:.75rem;background:var(--card);border:1px solid var(--line);
+border-radius:var(--r-card);padding:.85rem;margin-bottom:.7rem;}
+.h-dot{width:2.3rem;height:2.3rem;border-radius:50%;display:flex;align-items:center;
+justify-content:center;font-weight:800;font-size:.95rem;flex-shrink:0;color:#fff;}
+.h-body{flex:1;min-width:0;}
+.h-body .n{font-weight:700;font-size:.9rem;}
+.h-body .s{color:var(--dim);font-size:.7rem;margin:.15rem 0 .35rem;}
+.h-body .s b{color:var(--gold);}
+.wd{display:flex;gap:.28rem;}
+.wd i{width:.95rem;height:.95rem;border-radius:.3rem;background:var(--card2);font-style:normal;
+font-size:.52rem;display:flex;align-items:center;justify-content:center;color:var(--dim);}
+.wd i.today{outline:1px solid var(--dim);}
+.check{width:1.85rem;height:1.85rem;border-radius:50%;border:2px solid var(--line);
+background:transparent;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+color:#fff;font-size:.85rem;transition:all .2s;}
+.check.on{border-color:transparent;color:#fff;}
+html[data-theme="light"] .check.on{color:#fff;}
+.check:active{transform:scale(.85);}
+.empty{color:var(--dim);font-size:.83rem;text-align:center;padding:1.1rem 0;}
+/* ── Планировщик ── */
+.week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;}
+.week-nav .lbl{font-weight:700;font-size:.92rem;}
+.arrow{width:2.1rem;height:2.1rem;border-radius:50%;border:none;background:var(--card2);
+color:var(--txt);font-size:1rem;}
+.arrow:active{transform:scale(.85);}
+.day-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin-bottom:.9rem;}
+.day{background:var(--card2);border-radius:var(--r-btn);padding:.5rem 0;text-align:center;
+border:1px solid transparent;transition:all .2s;}
+.day .dw{font-size:.6rem;color:var(--dim);text-transform:uppercase;}
+.day .dn{font-weight:800;font-size:.9rem;margin-top:.2rem;}
+.day.sel{background:var(--acc);color:#fff;} .day.sel .dw{color:rgba(255,255,255,.75);}
+.filters{display:flex;gap:.45rem;overflow-x:auto;padding:.2rem 0 .5rem;scrollbar-width:none;}
+.filters::-webkit-scrollbar{display:none;}
+.filt{flex-shrink:0;border-radius:var(--r-pill);padding:.42rem .8rem;font-size:.76rem;font-weight:700;
+background:var(--card2);border:1px solid var(--line);color:var(--dim);}
+.filt.on{color:#fff;border-color:transparent;}
+.quick{display:flex;gap:.5rem;margin:.9rem 0;}
+.quick input{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-pill);
+padding:.68rem 1rem;color:var(--txt);font-size:.88rem;outline:none;min-width:0;}
+.quick input:focus{border-color:var(--acc);}
+.quick button{width:2.8rem;height:2.8rem;border-radius:50%;border:none;background:var(--acc);
+color:#fff;font-size:1.3rem;flex-shrink:0;}
+.timeline{position:relative;padding-left:1.3rem;margin-top:.3rem;}
+.timeline::before{content:'';position:absolute;left:.42rem;top:0;bottom:0;width:1px;background:var(--line);}
+.tl-hour{position:relative;font-size:.66rem;color:var(--dim);padding:.32rem 0;}
+.tl-hour::before{content:'';position:absolute;left:-1.08rem;top:50%;width:.5rem;height:1px;background:var(--line);}
+.task-card{border-radius:var(--r-btn);padding:.75rem .85rem;margin:.4rem 0 .4rem 1rem;
+position:relative;border:1px solid var(--line);}
+.task-row{display:flex;align-items:center;gap:.7rem;}
+.task-info{flex:1;min-width:0;}
+.task-info .n{font-weight:700;font-size:.88rem;}
+.task-info .n.done-t{text-decoration:line-through;opacity:.5;}
+.task-info .t{font-size:.68rem;color:var(--dim);margin-top:.15rem;}
+.task-info .tags span{background:var(--card2);border-radius:var(--r-pill);padding:.1rem .45rem;
+font-size:.6rem;font-weight:700;margin-right:.3rem;}
+/* ── Настройки ── */
+.field{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:var(--r-btn);
+padding:.75rem 1rem;color:var(--txt);font-size:.92rem;outline:none;}
+.field:focus{border-color:var(--acc);}
+.stepper{display:flex;align-items:center;justify-content:center;gap:1rem;}
+.stepper button{width:2.5rem;height:2.5rem;border-radius:50%;border:1px solid var(--line);
+background:var(--card2);color:var(--txt);font-size:1.2rem;font-weight:800;}
+.stepper .val{font-size:1.3rem;font-weight:800;min-width:4.5rem;text-align:center;}
+input[type=range]{-webkit-appearance:none;width:100%;height:.4rem;border-radius:var(--r-pill);
+background:var(--card2);outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.3rem;height:1.3rem;
+border-radius:50%;background:var(--acc);border:2px solid var(--bg);}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:.45rem;margin-top:.7rem;}
+.preset{padding:.5rem 0;border-radius:var(--r-btn);text-align:center;font-size:.78rem;font-weight:700;
+background:var(--card2);border:1px solid var(--line);}
+.preset.on{background:var(--acc);color:#fff;border-color:transparent;}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;background:var(--card2);
+border-radius:var(--r-btn);padding:.25rem;}
+.seg button{border:none;background:transparent;color:var(--dim);font-size:.8rem;font-weight:700;
+padding:.55rem 0;border-radius:.65rem;transition:all .2s;}
+.seg button.on{background:var(--card);color:var(--txt);box-shadow:var(--sh);}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;
+background:var(--card2);border-radius:var(--r-btn);padding:.7rem .9rem;}
+.toggle-row .tl2{font-size:.85rem;font-weight:700;}
+.switch{width:2.8rem;height:1.7rem;border-radius:var(--r-pill);background:var(--card2);
+border:1px solid var(--line);position:relative;transition:background .25s;}
+.switch::after{content:'';position:absolute;top:.2rem;left:.2rem;width:1.3rem;height:1.3rem;
+border-radius:50%;background:var(--dim);transition:transform .25s,background .25s;}
+.switch.on{background:var(--acc-soft);border-color:transparent;}
+.switch.on::after{transform:translateX(1.1rem);background:var(--acc);}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.time-row input{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-btn);
+padding:.65rem .8rem;color:var(--txt);font-size:.92rem;outline:none;width:100%;color-scheme:dark;}
+html[data-theme="light"] .time-row input{color-scheme:light;}
+/* ── Tab-bar ── */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:480px;margin:0 auto;
+background:var(--sheet);backdrop-filter:blur(24px) saturate(1.3);-webkit-backdrop-filter:blur(24px) saturate(1.3);
+border-top:1px solid var(--line);padding:.45rem .4rem calc(.45rem + env(safe-area-inset-bottom));
+display:grid;grid-template-columns:repeat(6,1fr);}
+.tab{background:none;border:none;color:var(--dim);display:flex;flex-direction:column;
+align-items:center;gap:.2rem;font-size:.58rem;font-weight:700;transition:color .2s;padding:.2rem 0;position:relative;}
+.tab .ti{font-size:1.15rem;transition:transform .25s;}
+.tab.active{color:var(--txt);}
+.tab.active .ti{transform:scale(1.18);}
+.tab.active::after{content:'';position:absolute;top:-.45rem;width:1.8rem;height:.18rem;
+border-radius:var(--r-pill);background:var(--acc);}
+/* ── FAB ── */
+.fab{position:fixed;right:1.1rem;bottom:calc(5.5rem + env(safe-area-inset-bottom));
+width:3.4rem;height:3.4rem;border-radius:50%;border:none;background:var(--acc);color:#fff;
+font-size:1.6rem;font-weight:300;z-index:60;box-shadow:var(--sh);display:none;transition:transform .25s ease;}
+.fab.show{display:block;animation:fadeInUp .3s ease;}
+.fab:active{transform:rotate(45deg) scale(.92);}
+/* ── Модалки (bottom-sheet) ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;
+opacity:0;pointer-events:none;transition:opacity .25s;}
+html[data-theme="light"] .overlay{background:rgba(30,30,40,.3);}
+.overlay.show{opacity:1;pointer-events:auto;}
+.modal{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;z-index:100;
+background:var(--sheet);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);
+border-top:1px solid var(--line);border-radius:24px 24px 0 0;
+transform:translateY(105%);transition:transform .3s cubic-bezier(.32,.72,.32,1);
+max-height:86vh;display:flex;flex-direction:column;
+padding-bottom:calc(1rem + env(safe-area-inset-bottom));}
+.modal.show{transform:none;}
+.modal::before{content:'';position:absolute;top:.55rem;left:50%;transform:translateX(-50%);
+width:2.4rem;height:.28rem;border-radius:var(--r-pill);background:var(--line);}
+.m-head{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.2rem .3rem;flex-shrink:0;}
+.m-head .t{font-weight:800;font-size:1rem;}
+.m-close{width:1.9rem;height:1.9rem;border-radius:50%;border:none;background:var(--card2);
+color:var(--txt);font-size:.8rem;font-weight:800;}
+.m-body{padding:.5rem 1.2rem;overflow-y:auto;flex:1;min-height:0;}
+.m-foot{display:flex;gap:.6rem;padding:.7rem 1.2rem 0;flex-shrink:0;}
+.f-lbl{font-size:.7rem;font-weight:800;color:var(--dim);text-transform:uppercase;
+letter-spacing:.06em;margin:.8rem 0 .4rem;}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;}
+.type-opt{background:var(--card2);border:1px solid var(--line);border-radius:var(--r-btn);
+padding:.6rem .3rem;text-align:center;font-size:.7rem;font-weight:700;transition:all .2s;}
+.type-opt .te{display:block;font-size:1.05rem;margin-bottom:.2rem;}
+.type-opt.on{border-color:var(--tc,#7b8cff);background:var(--card);}
+.prio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;}
+.prio{padding:.55rem 0;border-radius:var(--r-btn);text-align:center;font-size:.76rem;font-weight:700;
+background:var(--card2);border:1px solid var(--line);color:var(--dim);}
+.prio.on.p1{color:var(--ok);border-color:var(--ok);background:var(--ok-soft);}
+.prio.on.p2{color:var(--warn);border-color:var(--warn);background:var(--warn-soft);}
+.prio.on.p3{color:var(--bad);border-color:var(--bad);background:var(--bad-soft);}
+.dow-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem;}
+.dow{padding:.5rem 0;border-radius:.7rem;text-align:center;font-size:.7rem;font-weight:700;
+background:var(--card2);border:1px solid var(--line);color:var(--dim);}
+.dow.on{background:var(--acc);color:#fff;border-color:transparent;}
+.color-row{display:flex;gap:.55rem;flex-wrap:wrap;}
+.cpick{width:2.1rem;height:2.1rem;border-radius:50%;border:3px solid transparent;transition:all .2s;}
+.cpick.on{border-color:var(--txt);transform:scale(1.1);}
+/* ── Toast ── */
+#toasts{position:fixed;top:calc(env(safe-area-inset-top) + .7rem);left:0;right:0;z-index:200;
+display:flex;flex-direction:column;align-items:center;gap:.5rem;pointer-events:none;}
+.toast{background:var(--sheet);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+border:1px solid var(--line);border-radius:var(--r-pill);padding:.6rem 1rem;
+font-size:.82rem;font-weight:700;display:flex;align-items:center;gap:.45rem;box-shadow:var(--sh);
+animation:slideDown .35s ease both;}
+.toast.out{animation:slideUp .3s ease forwards;}
+@keyframes slideDown{from{opacity:0;transform:translateY(-1.2rem)}to{opacity:1;transform:none}}
+@keyframes slideUp{to{opacity:0;transform:translateY(-.8rem)}}
+/* ── Конфетти ── */
+.confetti{position:fixed;top:-1rem;z-index:300;pointer-events:none;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.5}}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+<!-- ═════ ФОКУС ═════ -->
+<section class="page active" id="page-focus">
+  <div class="h-row">
+    <div><div class="h-title">PhoneVault</div><div class="h-sub">Focus • Grow • Achieve</div></div>
+    <div class="chip num" id="sessionsChip">🧘 0</div>
+  </div>
+  <div class="greet" id="greet">Добрый вечер</div>
+  <div class="card">
+    <div class="h-row" style="margin-bottom:.4rem">
+      <div class="chip num">⭐ <span id="lvl">Уровень 1</span> · <span id="xpTxt">0 XP</span></div>
+      <div style="font-size:.72rem;color:var(--dim)" class="num" id="xpNext">до ур. 2: 100 XP</div>
+    </div>
+    <div class="bar"><i id="xpBar" style="width:0%"></i></div>
+    <div class="ring-wrap">
+      <div class="ring">
+        <svg viewBox="0 0 120 120">
+          <circle class="bgc" cx="60" cy="60" r="52"/>
+          <circle class="fgc" id="ringFg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+        </svg>
+        <div class="mid"><div class="num" id="focusMin">0</div><div class="cap" id="focusCap">из 120 мин цели</div></div>
+      </div>
+    </div>
+    <div class="durs">
+      <div class="dur" data-min="5">5 мин</div>
+      <div class="dur" data-min="15">15 мин</div>
+      <div class="dur active" data-min="30">30 мин</div>
+      <div class="dur" data-min="60">60 мин</div>
+    </div>
+    <button class="btn big acc" id="focusBtn">Начать фокус 🔒</button>
+    <div class="stat-grid g2">
+      <div class="stat"><div class="v num">🔥 <span id="streak">0</span></div><div class="l">Дней подряд</div></div>
+      <div class="stat"><div class="v num">⏱️ <span id="totalFocus">0ч</span></div><div class="l">Всего фокуса</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🎯 Ежедневные квесты</h3>
+    <div id="quests"></div>
+  </div>
+</section>
+
+<!-- ═════ САД ═════ -->
+<section class="page" id="page-garden">
+  <div class="h-title" style="margin-bottom:1rem">Мой сад 🌳</div>
+  <div class="stat-grid g2">
+    <div class="stat"><div class="v num ok">🌳 <span id="treesOk">0</span></div><div class="l">Здоровых деревьев</div></div>
+    <div class="stat"><div class="v num bad">🥀 <span id="treesBad">0</span></div><div class="l">Увядших</div></div>
+  </div>
+  <div class="card">
+    <div class="tree-grid" id="treeGrid"></div>
+    <div class="empty" id="gardenHint" style="padding-top:1rem">Достигайте дневной цели фокуса — и в саду вырастут деревья 🌱</div>
+  </div>
+</section>
+
+<!-- ═════ ДЕНЬГИ ═════ -->
+<section class="page" id="page-money">
+  <div class="h-title" style="margin-bottom:.2rem">💰 Деньги за оценки</div>
+  <div class="h-sub" style="margin-bottom:1rem">Пятёрки — награда, двушки — урок. Всё по-честному.</div>
+  <div class="balance-card" id="balanceCard">
+    <div class="delta-ind num" id="deltaInd"></div>
+    <div class="lbl">ТВОЙ БАЛАНС</div>
+    <div class="sum num" id="balanceSum">0<span class="cur"> ₽</span></div>
+  </div>
+  <div class="grades">
+    <button class="grade g5" data-g="5">5<small>+50 ₽</small></button>
+    <button class="grade g4" data-g="4">4<small>+25 ₽</small></button>
+    <button class="grade g3" data-g="3">3<small>−25 ₽</small></button>
+    <button class="grade g2" data-g="2">2<small>−50 ₽</small></button>
+  </div>
+  <div class="stat-grid g3">
+    <div class="stat"><div class="v num ok" id="earned">0₽</div><div class="l">Заработано</div></div>
+    <div class="stat"><div class="v num bad" id="lost">0₽</div><div class="l">Потеряно</div></div>
+    <div class="stat"><div class="v num gold" id="gradesCnt">0</div><div class="l">Оценок</div></div>
+  </div>
+  <div class="card">
+    <h3>📜 История</h3>
+    <div id="histList"></div>
+  </div>
+  <button class="btn ghost" id="resetMoney">🗑️ Сбросить всё</button>
+</section>
+
+<!-- ═════ ПРИВЫЧКИ ═════ -->
+<section class="page" id="page-habits">
+  <div class="h-title" style="margin-bottom:1rem">Привычки ✨</div>
+  <div class="quote-card"><div id="quoteTxt"></div><span>— PhoneVault мотивация</span></div>
+  <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);gap:.4rem">
+    <div class="stat"><div class="v num" id="hStreaks">0</div><div class="l">Стрик</div></div>
+    <div class="stat"><div class="v num" id="hToday">0</div><div class="l">Сегодня</div></div>
+    <div class="stat"><div class="v num" id="hRate">0%</div><div class="l">Успех</div></div>
+    <div class="stat"><div class="v num" id="hBest">0</div><div class="l">Лучший</div></div>
+  </div>
+  <div class="card">
+    <h3>🔥 Активность за неделю</h3>
+    <div class="hm" id="heatmap"></div>
+  </div>
+  <div class="card">
+    <h3>🏅 Достижения</h3>
+    <div class="ach-scroll" id="achScroll"></div>
+  </div>
+  <div class="sec-lbl">Мои привычки</div>
+  <div id="habitList"></div>
+</section>
+
+<!-- ═════ ПЛАНИРОВЩИК ═════ -->
+<section class="page" id="page-plan">
+  <div class="h-title" style="margin-bottom:.8rem">Планировщик 📅</div>
+  <div class="week-nav">
+    <button class="arrow" id="wPrev">‹</button>
+    <div class="lbl" id="weekLbl">Эта неделя</div>
+    <button class="arrow" id="wNext">›</button>
+  </div>
+  <div class="day-strip" id="dayStrip"></div>
+  <div class="stat-grid g3">
+    <div class="stat"><div class="v num" id="pTasks">0</div><div class="l">Задач</div></div>
+    <div class="stat"><div class="v num ok" id="pDone">0</div><div class="l">Готово</div></div>
+    <div class="stat"><div class="v num gold" id="pTotal">0ч</div><div class="l">Всего</div></div>
+  </div>
+  <div class="card">
+    <div class="h-row" style="margin-bottom:.4rem"><h3 style="margin:0">Прогресс дня</h3>
+      <span class="num" style="font-weight:800;font-size:.85rem" id="pPct">0%</span></div>
+    <div class="bar"><i id="pBar" class="ok" style="width:0%"></i></div>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="quick">
+    <input id="quickInput" placeholder="Быстрая задача…" maxlength="60">
+    <button id="quickAdd">+</button>
+  </div>
+  <div class="card" style="padding:.8rem">
+    <div class="timeline" id="timeline"></div>
+  </div>
+</section>
+
+<!-- ═════ НАСТРОЙКИ ═════ -->
+<section class="page" id="page-settings">
+  <div class="h-title" style="margin-bottom:.4rem">Настройки ⚙️</div>
+  <div class="sec-lbl">👤 Профиль</div>
+  <div class="card"><input class="field" id="nameField" placeholder="Ваше имя" maxlength="24"></div>
+  <div class="sec-lbl">🎨 Тема</div>
+  <div class="card">
+    <div class="seg" id="themeSeg">
+      <button data-t="auto">Авто</button>
+      <button data-t="dark">Тёмная</button>
+      <button data-t="light">Светлая</button>
+    </div>
+  </div>
+  <div class="sec-lbl">🎯 Цели</div>
+  <div class="card">
+    <div class="stepper">
+      <button id="goalMinus">−</button>
+      <div class="val num" id="goalVal">120 мин</div>
+      <button id="goalPlus">+</button>
+    </div>
+  </div>
+  <div class="sec-lbl">🔍 Масштаб интерфейса</div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--dim);margin-bottom:.5rem">
+      <span>70%</span><b id="scaleVal" style="color:var(--txt)">100%</b><span>130%</span></div>
+    <input type="range" id="scaleRange" min="70" max="130" step="5" value="100">
+    <div style="display:flex;gap:.6rem;justify-content:center;margin-top:.7rem">
+      <button class="btn sm ghost" style="width:auto;padding:.55rem 1.1rem" id="scMinus">−</button>
+      <button class="btn sm ghost" style="width:auto;padding:.55rem 1.1rem" id="scPlus">+</button>
+    </div>
+    <div class="presets">
+      <div class="preset" data-s="80">80</div><div class="preset" data-s="90">90</div>
+      <div class="preset on" data-s="100">100</div><div class="preset" data-s="110">110</div><div class="preset" data-s="120">120</div>
+    </div>
+  </div>
+  <div class="sec-lbl">☁️ Синхронизация</div>
+  <div class="card">
+    <div class="empty" style="padding:.2rem 0 .8rem" id="syncStatus">Не выполнен вход</div>
+    <button class="btn acc sm" id="syncIn">Войти через Google</button>
+    <div class="stat-grid g2" style="margin-top:.55rem">
+      <button class="btn ghost sm" id="syncUp">⬆️ Выгрузить</button>
+      <button class="btn ghost sm" id="syncDown">⬇️ Загрузить</button>
+    </div>
+    <div class="toggle-row" style="margin-top:.55rem">
+      <span class="tl2">Автосинхронизация</span>
+      <button class="switch" id="syncAuto"></button>
+    </div>
+    <div class="empty" style="padding:.6rem 0 0;font-size:.68rem">
+      Копия хранится в скрытой папке приложения на вашем Google Диске.</div>
+  </div>
+  <div class="sec-lbl">📦 Резервная копия (файл)</div>
+  <div class="card">
+    <div class="stat-grid g2" style="margin-top:0">
+      <button class="btn ghost sm" id="expBtn">Экспорт .json</button>
+      <button class="btn ghost sm" id="impBtn">Импорт .json</button>
+    </div>
+    <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+  </div>
+  <div class="sec-lbl">🔒 Безопасность</div>
+  <div class="card">
+    <div class="empty" style="padding:.3rem 0 .8rem" id="pinStatus">PIN не установлен</div>
+    <input class="field" id="pinField" type="tel" inputmode="numeric" placeholder="4 цифры" maxlength="4" style="margin-bottom:.6rem">
+    <button class="btn acc sm" id="pinSet">Установить PIN</button>
+  </div>
+  <button class="btn bad" id="resetAll" style="margin-top:.6rem">🗑️ Сброс всех данных</button>
+  <div class="empty" style="padding:1.2rem 0 0">PhoneVault v7.0</div>
+</section>
+</div>
+
+<button class="fab" id="fab">+</button>
+
+<nav class="tabbar">
+  <button class="tab active" data-tab="focus"><span class="ti">🏠</span>Фокус</button>
+  <button class="tab" data-tab="garden"><span class="ti">🌳</span>Сад</button>
+  <button class="tab" data-tab="money"><span class="ti">💰</span>Деньги</button>
+  <button class="tab" data-tab="habits"><span class="ti">✨</span>Привычки</button>
+  <button class="tab" data-tab="plan"><span class="ti">📅</span>План</button>
+  <button class="tab" data-tab="settings"><span class="ti">⚙️</span>Настр.</button>
+</nav>
+
+<!-- Модалка задачи — компактный bottom-sheet -->
+<div class="overlay" id="ovlTask"></div>
+<div class="modal" id="modTask">
+  <div class="m-head"><div class="t">Новая задача 📝</div><button class="m-close" id="closeTask">✕</button></div>
+  <div class="m-body">
+    <input class="field" id="tName" placeholder="Название задачи" maxlength="60">
+    <div class="toggle-row" style="margin-top:.7rem"><span class="tl2">⚡ Событие без длительности</span>
+      <button class="switch" id="tEvent"></button></div>
+    <div class="f-lbl">Тип задачи</div>
+    <div class="type-grid" id="typeGrid"></div>
+    <div class="f-lbl">Приоритет</div>
+    <div class="prio-grid">
+      <div class="prio p1" data-p="1">🟢 Низкий</div>
+      <div class="prio p2" data-p="2">🟡 Средний</div>
+      <div class="prio p3" data-p="3">🔴 Высокий</div>
+    </div>
+    <div class="f-lbl">Время</div>
+    <div class="time-row">
+      <input type="time" id="tStart" value="09:00">
+      <input type="time" id="tEnd" value="10:00">
+    </div>
+    <div class="f-lbl">Повтор по дням</div>
+    <div class="dow-grid" id="tDow"></div>
+  </div>
+  <div class="m-foot">
+    <button class="btn ghost" id="cancelTask">Отмена</button>
+    <button class="btn acc" id="saveTask">Сохранить ✓</button>
+  </div>
+</div>
+
+<!-- Модалка привычки — bottom-sheet -->
+<div class="overlay" id="ovlHabit"></div>
+<div class="modal" id="modHabit">
+  <div class="m-head"><div class="t">Новая привычка ✨</div><button class="m-close" id="closeHabit">✕</button></div>
+  <div class="m-body">
+    <input class="field" id="hName" placeholder="Название привычки" maxlength="30">
+    <div class="f-lbl">Цвет</div>
+    <div class="color-row" id="hColors"></div>
+    <div class="f-lbl">Дни выполнения</div>
+    <div class="dow-grid" id="hDow"></div>
+  </div>
+  <div class="m-foot">
+    <button class="btn ghost" id="cancelHabit">Отмена</button>
+    <button class="btn ok" id="saveHabit">Сохранить ✓</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+'use strict';
+/* ================= STATE ================= */
+const KEY='pv_v70';
+const todayStr=d=>{const t=d||new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const DOW=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const MON=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+const TYPES=[
+ {id:'study',e:'📚',n:'Учёба',c:'#5b6cff'},{id:'game',e:'🎮',n:'Игры',c:'#1a9e6e'},
+ {id:'walk',e:'🚶',n:'Прогулка',c:'#c07d1f'},{id:'music',e:'🎸',n:'Музыка',c:'#7c5cd6'},
+ {id:'read',e:'📖',n:'Чтение',c:'#d0468c'},{id:'other',e:'✨',n:'Другое',c:'#6b7280'}];
+const PRIO=['','Низкий','Средний','Высокий'];
+const COLORS=['#5b6cff','#c07d1f','#1a9e6e','#d33a3f','#7c5cd6','#d0468c','#0e8aa8','#6a8f1f','#c2551f'];
+const QUOTES=['Маленькие шаги — большие результаты.','Дисциплина сильнее мотивации.','Ты сильнее, чем думаешь.','Сделал сегодня — спасибо себе завтра.','Прогресс, а не совершенство.'];
+const ACHS=[{e:'🌱',n:'Первая',d:1},{e:'🔥',n:'3 дня',d:3},{e:'⚡',n:'7 дней',d:7},{e:'💪',n:'14 дней',d:14},{e:'🏆',n:'30 дней',d:30},{e:'👑',n:'100 дней',d:100}];
+const H_LEVELS=[[0,'Новичок'],[3,'Начинающий'],[7,'Уверенный'],[14,'Продвинутый'],[30,'Эксперт'],[100,'Мастер']];
+const GRADE_MAP={5:50,4:25,3:-25,2:-50};
+
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return s;}catch(e){}
+ return{name:'',xp:0,sessions:0,goal:120,scale:100,pin:'',theme:'auto',
+ balance:0,earned:0,lost:0,history:[],garden:Array(25).fill(0),
+ habits:[],tasks:[],
+ focus:{day:todayStr(),min:0,total:0,streak:0,lastGoalDay:null},
+ quests:{day:todayStr(),focus:false,tasks:0,habit:false,claim:{}},
+ syncEmail:'',syncAuto:true};}
+function save(){S.updatedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(S));
+ if(gToken&&S.syncAuto!==false){clearTimeout(syncTimer);syncTimer=setTimeout(()=>cloudPush(true),4000);}}
+function rollDay(){
+ const t=todayStr();
+ if(S.focus.day!==t){ if(S.focus.min<S.goal){withRandomTree();} S.focus.day=t; S.focus.min=0;}
+ if(S.quests.day!==t){S.quests={day:t,focus:false,tasks:0,habit:false,claim:{}};}}
+function withRandomTree(){const h=S.garden.map((v,i)=>v===1?i:-1).filter(i=>i>=0);
+ if(h.length){S.garden[h[Math.floor(Math.random()*h.length)]]=2;}}
+
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(icon,msg){const t=document.createElement('div');t.className='toast';t.innerHTML=icon+' '+esc(msg);
+ $('toasts').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),320)},2500);}
+function vibrate(ms){if(navigator.vibrate)navigator.vibrate(ms);}
+function confetti(){const colors=['#5b6cff','#1a9e6e','#c07d1f','#d0468c','#0e8aa8'];
+ for(let i=0;i<24;i++){const c=document.createElement('div');c.className='confetti';
+ c.style.left=Math.random()*100+'vw';c.style.width=c.style.height=(0.3+Math.random()*0.4)+'rem';
+ c.style.background=colors[i%colors.length];c.style.borderRadius=Math.random()>.5?'50%':'2px';
+ c.style.animationDuration=(2.2+Math.random()*1.5)+'s';c.style.animationDelay=(Math.random()*.4)+'s';
+ document.body.appendChild(c);setTimeout(()=>c.remove(),4500);}}
+function fmtMin(m){return m>=60?Math.floor(m/60)+'ч'+(m%60?' '+m%60+'мин':''):m+' мин';}
+function fmtTime(ts){const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function greeting(){const h=new Date().getHours();
+ return (h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер')+(S.name?', '+S.name:'');}
+
+/* ================= ТЕМА ================= */
+function applyTheme(){
+ const t=S.theme||'auto';
+ let eff=t;
+ if(t==='auto')eff=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+ document.documentElement.setAttribute('data-theme',eff);
+ document.querySelector('meta[name=theme-color]').content=eff==='light'?'#f4f4f6':'#101014';
+ document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+}
+try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if((S.theme||'auto')==='auto')applyTheme();});}catch(e){}
+document.querySelectorAll('#themeSeg button').forEach(b=>b.addEventListener('click',()=>{
+ S.theme=b.dataset.t;save();applyTheme();vibrate(10);
+ toast(b.dataset.t==='auto'?'🌗':b.dataset.t==='dark'?'🌙':'☀️',
+  b.dataset.t==='auto'?'Авто — как в системе':b.dataset.t==='dark'?'Тёмная тема':'Светлая тема');}));
+
+/* ================= TABS ================= */
+let curTab='focus';
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+ curTab=b.dataset.tab;
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+curTab));
+ $('fab').classList.toggle('show',curTab==='habits'||curTab==='plan');
+ window.scrollTo({top:0,behavior:'smooth'});}));
+
+/* ================= ФОКУС ================= */
+let selMin=30,focusTimer=null,focusLeft=0,focusRunning=false;
+document.querySelectorAll('.dur').forEach(d=>d.addEventListener('click',()=>{
+ if(focusRunning)return;selMin=+d.dataset.min;
+ document.querySelectorAll('.dur').forEach(x=>x.classList.toggle('active',x===d));}));
+$('focusBtn').addEventListener('click',()=>{
+ if(focusRunning){clearInterval(focusTimer);focusRunning=false;focusTimer=null;
+   const done=selMin-focusLeft;
+   $('focusBtn').textContent='Начать фокус 🔒';
+   if(done>0)awardFocus(done);else toast('⏸️','Сессия прервана');
+   return;}
+ rollDay();
+ focusLeft=selMin;focusRunning=true;
+ $('focusBtn').textContent='⏸️ Остановить ('+selMin+' мин)';
+ focusTimer=setInterval(()=>{
+   focusLeft--;
+   $('focusBtn').textContent='⏳ '+fmtMin(focusLeft)+' осталось';
+   if(focusLeft<=0){clearInterval(focusTimer);focusRunning=false;focusTimer=null;
+     $('focusBtn').textContent='Начать фокус 🔒';awardFocus(selMin);}
+ },1000);});
+function awardFocus(min){
+ S.xp+=Math.round(min/5)*10;S.sessions++;S.focus.total+=min;S.focus.min+=min;
+ toast('🧘','Фокус +'+min+' мин · +'+(Math.round(min/5)*10)+' XP');vibrate(30);
+ if(S.focus.min>=S.goal){
+   if(S.focus.lastGoalDay!==S.focus.day){
+     const y=new Date();y.setDate(y.getDate()-1);
+     S.focus.streak=(S.focus.lastGoalDay===todayStr(y))?S.focus.streak+1:1;
+     S.focus.lastGoalDay=S.focus.day;
+     const i=S.garden.indexOf(0);if(i>=0)S.garden[i]=1;
+     confetti();toast('🌳','День цели выполнен! Дерево посажено');vibrate([40,60,40]);
+   }}
+ if(!S.quests.focus){S.quests.focus=true;S.xp+=20;toast('🎯','Квест: 1 сессия · +20 XP');}
+ save();renderFocus();}
+function renderFocus(){
+ $('greet').textContent=greeting();
+ const lvl=Math.floor(S.xp/100)+1,xpIn=S.xp%100;
+ $('lvl').textContent='Уровень '+lvl;$('xpTxt').textContent=S.xp+' XP';
+ $('xpNext').textContent='до ур. '+(lvl+1)+': '+(100-xpIn)+' XP';
+ $('xpBar').style.width=xpIn+'%';
+ $('sessionsChip').textContent='🧘 '+S.sessions;
+ $('focusMin').textContent=S.focus.min;$('focusCap').textContent='из '+S.goal+' мин цели';
+ const pct=Math.min(1,S.focus.min/S.goal),C=2*Math.PI*52;
+ $('ringFg').style.strokeDashoffset=C*(1-pct);
+ $('streak').textContent=S.focus.streak;
+ $('totalFocus').textContent=fmtMin(S.focus.total);
+ const q=$('quests');q.innerHTML='';
+ [{ic:'🧘',t:'Провести 1 сессию фокуса',xp:20,done:S.quests.focus,key:'focus'},
+  {ic:'✅',t:'Выполнить 3 задачи',xp:30,done:S.quests.tasks>=3,key:'tasks'},
+  {ic:'✨',t:'Отметить 1 привычку',xp:15,done:S.quests.habit,key:'habit'}].forEach(it=>{
+  const d=document.createElement('div');d.className='q-item'+(it.done?' done':'');
+  const claimed=S.quests.claim[it.key];
+  d.innerHTML='<span class="ic">'+it.ic+'</span><span class="t">'+esc(it.t)+'</span><span class="q-xp">'+(claimed?'✓ получено':('+'+it.xp+' XP'))+'</span>';
+  d.addEventListener('click',()=>{
+   if(it.done&&!claimed){S.quests.claim[it.key]=true;S.xp+=it.xp;confetti();vibrate(25);
+    toast('🎉','Квест выполнен · +'+it.xp+' XP');save();renderFocus();}});
+  q.appendChild(d);});}
+
+/* ================= САД ================= */
+function renderGarden(){
+ const g=$('treeGrid');g.innerHTML='';
+ const ok=S.garden.filter(v=>v===1).length,bad=S.garden.filter(v=>v===2).length;
+ $('treesOk').textContent=ok;$('treesBad').textContent=bad;
+ $('gardenHint').style.display=ok+bad?'none':'block';
+ const kinds=['🌳','🌲','🌴','🌳','🌲','🌳','🌴','🌲','🌳','🌴','🌳','🌲'];
+ let k=0;
+ S.garden.forEach(v=>{
+  const c=document.createElement('div');c.className='cell'+(v===1?' healthy':v===2?' withered':'');
+  c.textContent=v===1?kinds[k++%kinds.length]:v===2?'🥀':'';
+  g.appendChild(c);});}
+
+/* ================= ДЕНЬГИ ================= */
+function renderMoney(){
+ $('balanceSum').innerHTML=S.balance.toLocaleString('ru-RU')+'<span class="cur"> ₽</span>';
+ $('earned').textContent=S.earned.toLocaleString('ru-RU')+'₽';
+ $('lost').textContent=S.lost.toLocaleString('ru-RU')+'₽';
+ $('gradesCnt').textContent=S.history.length;
+ const h=$('histList');h.innerHTML='';
+ if(!S.history.length){h.innerHTML='<div class="empty">Пока пусто — поставьте первую оценку 🎯</div>';return;}
+ [...S.history].reverse().forEach(rec=>{
+  const d=document.createElement('div');d.className='hist-item';
+  const cls=rec.g===5?'h-g5':rec.g===4?'h-g4':rec.g===3?'h-g3':'h-g2';
+  const dt=new Date(rec.t);
+  d.innerHTML='<div class="g '+cls+'">'+rec.g+'</div><div class="info"><div class="a num">'+
+   (rec.amt>0?'+':'−')+Math.abs(rec.amt)+' ₽</div><div class="b num">'+
+   dt.getDate()+' '+MON[dt.getMonth()]+', '+fmtTime(rec.t)+'</div></div>';
+  const del=document.createElement('button');del.className='del';del.textContent='✕';
+  del.addEventListener('click',()=>{
+   S.balance-=rec.amt;
+   if(rec.amt>0)S.earned-=rec.amt;else S.lost-=rec.amt;
+   S.history=S.history.filter(x=>x.t!==rec.t);
+   save();renderMoney();toast('↩️','Запись удалена, баланс откатан');});
+  d.appendChild(del);h.appendChild(d);});}
+document.querySelectorAll('.grade').forEach(b=>b.addEventListener('click',()=>{
+ const g=+b.dataset.g,amt=GRADE_MAP[g];
+ rollDay();S.balance+=amt;
+ if(amt>0)S.earned+=amt;else S.lost+=Math.abs(amt);
+ S.history.push({g,amt,t:Date.now()});
+ save();renderMoney();vibrate(20);
+ const card=$('balanceCard');card.classList.remove('pulse');void card.offsetWidth;card.classList.add('pulse');
+ const pop=document.createElement('div');pop.className='pop';
+ pop.style.right='1rem';pop.style.bottom='3.4rem';
+ pop.textContent=(amt>0?'+':'−')+Math.abs(amt)+'₽';pop.style.color=amt>0?'#1d4d2c':'#5c1518';
+ card.appendChild(pop);setTimeout(()=>pop.remove(),1000);
+ const ind=$('deltaInd');ind.textContent=(amt>0?'+':'−')+Math.abs(amt)+'₽';
+ ind.classList.add('show');setTimeout(()=>ind.classList.remove('show'),2200);
+ if(g===5)confetti();
+ toast(g===5?'🎉':g>=4?'👍':'📌',g===5?'Пятёрка! +50 ₽':g===4?'+25 ₽ за четвёрку':'Оценка учтена: '+amt+' ₽');}));
+$('resetMoney').addEventListener('click',()=>{
+ if(!S.history.length&&!S.balance)return toast('🤷','Сбрасывать нечего');
+ let cur=S.balance;const from=cur;let t=0;
+ const step=()=>{cur=from*(Math.max(0,1-(t/1000)));t+=50;
+  $('balanceSum').innerHTML=Math.round(cur).toLocaleString('ru-RU')+'<span class="cur"> ₽</span>';
+  if(t<1000)requestAnimationFrame(step);};
+ requestAnimationFrame(step);
+ S.balance=0;S.earned=0;S.lost=0;S.history=[];save();
+ setTimeout(()=>{renderMoney();toast('🧹','Баланс и история сброшены');},1050);});
+
+/* ================= ПРИВЫЧКИ ================= */
+let hc=COLORS[0],hDays=[1,1,1,1,1,1,1];
+$('quoteTxt').textContent='«'+QUOTES[Math.floor(Math.random()*QUOTES.length)]+'»';
+COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className='cpick'+(i===0?' on':'');
+ b.style.background=c;b.addEventListener('click',()=>{hc=c;
+  document.querySelectorAll('#hColors .cpick').forEach(x=>x.classList.toggle('on',x===b));});
+ $('hColors').appendChild(b);});
+for(let i=0;i<7;i++){const b=document.createElement('button');b.className='dow on';b.textContent=DOW[i];
+ b.addEventListener('click',()=>{b.classList.toggle('on');hDays[i]=b.classList.contains('on')?1:0;});
+ $('hDow').appendChild(b);}
+function habitStreak(h){
+ let st=0;const d=new Date();
+ if(!h.done[todayStr(d)])d.setDate(d.getDate()-1);
+ while(h.done[todayStr(d)]){st++;d.setDate(d.getDate()-1);}
+ return st;}
+function hLvl(st){let n='Новичок';H_LEVELS.forEach(([d,name])=>{if(st>=d)n=name;});return n;}
+function renderHabits(){
+ $('hStreaks').textContent=S.habits.length?Math.max(0,...S.habits.map(h=>habitStreak(h))):0;
+ const doneToday=S.habits.filter(h=>h.done[todayStr()]).length;
+ $('hToday').textContent=doneToday;
+ const weekDays=7*S.habits.length||1;
+ let okCount=0;S.habits.forEach(h=>{const d=new Date();
+  for(let i=0;i<7;i++){if(h.done[todayStr(d)])okCount++;d.setDate(d.getDate()-1);}});
+ $('hRate').textContent=Math.round(100*okCount/weekDays)+'%';
+ $('hBest').textContent=S.habits.length?Math.max(0,...S.habits.map(h=>h.best||0)):0;
+ const hm=$('heatmap');hm.innerHTML='';
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);
+  const cnt=S.habits.filter(h=>h.done[todayStr(d)]).length;
+  const lv=cnt===0?0:cnt===1?1:cnt===2?2:cnt<4?3:4;
+  const c=document.createElement('div');
+  c.innerHTML='<div class="d l'+lv+'"></div><div class="cap">'+DOW[(d.getDay()+6)%7]+'</div>';
+  hm.appendChild(c);}
+ const bestAll=S.habits.length?Math.max(0,...S.habits.map(h=>h.best||0)):0;
+ const as=$('achScroll');as.innerHTML='';
+ ACHS.forEach(a=>{const d=document.createElement('div');
+  d.className='ach '+(bestAll>=a.d?'unlocked':'locked');
+  d.innerHTML='<div class="e">'+a.e+'</div><div class="n">'+a.n+'</div>';as.appendChild(d);});
+ const hl=$('habitList');hl.innerHTML='';
+ if(!S.habits.length){hl.innerHTML='<div class="empty">Нет привычек. Нажмите + чтобы добавить ✨</div>';return;}
+ S.habits.forEach(h=>{
+  const s=habitStreak(h);
+  const el=document.createElement('div');el.className='habit';
+  const wdHTML=h.days.map((on,i)=>{
+   const di=(new Date().getDay()+6)%7;
+   return '<i class="'+(on?'on ':'')+(i===di?'today':'')+'" style="'+(on?'background:'+h.color:'')+'">'+DOW[i]+'</i>';}).join('');
+  el.innerHTML='<div class="h-dot" style="background:'+h.color+'">'+esc(h.name[0].toUpperCase())+'</div>'+
+   '<div class="h-body"><div class="n">'+esc(h.name)+'</div>'+
+   '<div class="s">Уровень: <b>'+hLvl(Math.max(s,h.best||0))+'</b> · 🔥 стрик: '+s+'</div>'+
+   '<div class="bar" style="margin-top:0"><i style="width:'+Math.min(100,(s%7)/7*100)+'%;background:'+h.color+'"></i></div>'+
+   '<div class="wd" style="margin-top:.4rem">'+wdHTML+'</div></div>';
+  const chk=document.createElement('button');chk.className='check'+(h.done[todayStr()]?' on':'');
+  chk.style.background=h.done[todayStr()]?h.color:'transparent';
+  chk.textContent=h.done[todayStr()]?'✓':'';
+  chk.addEventListener('click',()=>{
+   const t=todayStr();
+   if(h.done[t]){delete h.done[t];}
+   else{h.done[t]=true;S.quests.habit=true;S.xp+=5;
+    const st2=habitStreak(h);if(st2>(h.best||0))h.best=st2;
+    if(st2===3||st2===7||st2===30)confetti();
+    toast('✅',h.name+' выполнена! 🔥'+st2);}
+   save();renderHabits();vibrate(15);});
+  el.appendChild(chk);hl.appendChild(el);});}
+$('fab').addEventListener('click',()=>{
+ if(curTab==='habits')openModal('ovlHabit','modHabit');
+ else if(curTab==='plan')openModal('ovlTask','modTask');});
+
+/* ================= ПЛАНИРОВЩИК ================= */
+let weekOffset=0,selDay=todayStr(),filterType='all';
+let tType='study',tPrio=2,tEventOn=false,tRepeat=[1,1,1,1,1,1,1];
+TYPES.forEach(t=>{const d=document.createElement('div');d.className='type-opt';d.style.setProperty('--tc',t.c);
+ d.innerHTML='<span class="te">'+t.e+'</span>'+t.n;
+ d.addEventListener('click',()=>{tType=t.id;
+  document.querySelectorAll('.type-opt').forEach(x=>x.classList.toggle('on',x===d));});
+ $('typeGrid').appendChild(d);});
+document.querySelectorAll('.type-opt')[0].classList.add('on');
+document.querySelectorAll('.prio').forEach(p=>p.addEventListener('click',()=>{tPrio=+p.dataset.p;
+ document.querySelectorAll('.prio').forEach(x=>x.classList.toggle('on',x.dataset.p==tPrio));}));
+document.querySelector('.prio[data-p="2"]').classList.add('on');
+for(let i=0;i<7;i++){const b=document.createElement('button');b.className='dow on';b.textContent=DOW[i];
+ b.addEventListener('click',()=>{b.classList.toggle('on');tRepeat[i]=b.classList.contains('on')?1:0;});
+ $('tDow').appendChild(b);}
+$('tEvent').addEventListener('click',()=>{tEventOn=!tEventOn;$('tEvent').classList.toggle('on',tEventOn);
+ $('tEnd').disabled=tEventOn;});
+function weekDates(off){const now=new Date();const mon=new Date(now);
+ mon.setDate(now.getDate()-((now.getDay()+6)%7)+off*7);const out=[];
+ for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);out.push(d);}return out;}
+function fmtDur(t){if(t.event)return '';const m=t.dur;return Math.floor(m/60)+'ч '+(m%60)+'мин';}
+function renderPlan(){
+ const days=weekDates(weekOffset);
+ $('weekLbl').textContent=weekOffset===0?'Эта неделя':(days[0].getDate()+' '+MON[days[0].getMonth()]+' — '+days[6].getDate()+' '+MON[days[6].getMonth()]);
+ const strip=$('dayStrip');strip.innerHTML='';
+ days.forEach(d=>{const c=document.createElement('div');
+  c.className='day'+(todayStr(d)===selDay?' sel':'');
+  c.innerHTML='<div class="dw">'+DOW[(d.getDay()+6)%7]+'</div><div class="dn num">'+d.getDate()+'</div>';
+  c.addEventListener('click',()=>{selDay=todayStr(d);renderPlan();});
+  strip.appendChild(c);});
+ const dayTasks=S.tasks.filter(t=>t.day===selDay);
+ const vis=filterType==='all'?dayTasks:dayTasks.filter(t=>t.type===filterType);
+ const done=dayTasks.filter(t=>t.done).length;
+ const totalMin=dayTasks.reduce((s,t)=>s+(t.event?0:t.dur),0);
+ $('pTasks').textContent=dayTasks.length;$('pDone').textContent=done;
+ $('pTotal').textContent=fmtMin(totalMin);
+ const pct=dayTasks.length?Math.round(100*done/dayTasks.length):0;
+ $('pPct').textContent=pct+'%';$('pBar').style.width=pct+'%';
+ const tl=$('timeline');tl.innerHTML='';
+ for(let h=6;h<=23;h++){
+  const hr=document.createElement('div');hr.className='tl-hour num';
+  hr.textContent=String(h).padStart(2,'0')+':00';tl.appendChild(hr);
+  vis.filter(t=>t.event?+t.start.slice(0,2)===h:(+t.start.slice(0,2)===h||(+t.start.slice(0,2)<h&&+t.end.slice(0,2)>h)))
+   .forEach(t=>{
+    const tp=TYPES.find(x=>x.id===t.type);
+    const c=document.createElement('div');c.className='task-card';
+    c.style.background='linear-gradient(135deg,'+tp.c+'20,'+tp.c+'0d)';
+    c.style.borderLeft='3px solid '+tp.c;
+    c.innerHTML='<div class="task-row"><div class="task-info"><div class="n'+(t.done?' done-t':'')+'">'+esc(t.name)+'</div>'+
+     '<div class="t num">'+(t.event?'⚡ Событие':(t.start+'-'+t.end+' &nbsp; '+fmtDur(t)))+'</div>'+
+     '<div class="tags" style="margin-top:.3rem"><span>'+tp.e+' '+tp.n+'</span><span>⭐ '+PRIO[t.prio]+'</span></div></div></div>';
+    const chk=document.createElement('button');chk.className='check'+(t.done?' on':'');
+    chk.style.background=t.done?'var(--acc)':'transparent';
+    chk.style.color='#fff';chk.textContent=t.done?'✓':'';
+    chk.addEventListener('click',()=>{
+     if(!t.done){t.done=true;S.quests.tasks=(S.quests.tasks||0)+1;
+      if(S.quests.tasks===3){confetti();toast('🎯','3 задачи выполнены! Забери квест');}}
+     else t.done=false;
+     save();renderPlan();vibrate(12);});
+    c.querySelector('.task-row').appendChild(chk);tl.appendChild(c);});}}
+$('wPrev').addEventListener('click',()=>{weekOffset--;renderPlan();});
+$('wNext').addEventListener('click',()=>{weekOffset++;renderPlan();});
+const FTYPE=[{id:'all',l:'Все',e:'',c:'#7b8cff'}].concat(TYPES);
+FTYPE.forEach(t=>{const b=document.createElement('button');b.className='filt'+(t.id==='all'?' on':'');
+ b.textContent=(t.e?t.e+' ':'')+t.l;
+ b.addEventListener('click',()=>{filterType=t.id;
+  document.querySelectorAll('.filt').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.filt').forEach(x=>{if(x!==b){x.style.background='';x.style.color='';}});
+  if(t.id!=='all'){b.style.background=t.c;b.style.color='#fff';}
+  renderPlan();});
+ $('filters').appendChild(b);});
+$('quickAdd').addEventListener('click',()=>{
+ const v=$('quickInput').value.trim();if(!v)return;
+ S.tasks.push({id:Date.now(),name:v,type:filterType!=='all'?filterType:'other',
+  prio:2,start:'18:00',end:'19:00',dur:60,event:false,repeat:[1,1,1,1,1,1,1],done:false,day:selDay});
+ $('quickInput').value='';save();renderPlan();toast('➕','Задача добавлена');});
+$('quickInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('quickAdd').click();});
+
+/* ================= МОДАЛКИ (bottom-sheet) ================= */
+function openModal(ovl,m){$(ovl).classList.add('show');$(m).classList.add('show');}
+function closeModal(ovl,m){$(ovl).classList.remove('show');$(m).classList.remove('show');}
+$('closeTask').addEventListener('click',()=>closeModal('ovlTask','modTask'));
+$('cancelTask').addEventListener('click',()=>closeModal('ovlTask','modTask'));
+$('ovlTask').addEventListener('click',()=>closeModal('ovlTask','modTask'));
+$('saveTask').addEventListener('click',()=>{
+ const name=$('tName').value.trim();
+ if(!name)return toast('✏️','Введите название задачи');
+ const st=$('tStart').value,en=$('tEnd').value;
+ let dur=60;
+ if(!tEventOn&&st&&en){const[h1,m1]=st.split(':').map(Number),[h2,m2]=en.split(':').map(Number);
+  dur=Math.max(0,(h2*60+m2)-(h1*60+m1));if(dur===0)dur=60;}
+ S.tasks.push({id:Date.now(),name,type:tType,prio:tPrio,start:st,end:tEventOn?'':en,
+  dur,event:tEventOn,repeat:tRepeat.slice(),done:false,day:selDay});
+ $('tName').value='';closeModal('ovlTask','modTask');
+ save();renderPlan();toast('✅','Задача сохранена');vibrate(15);});
+$('closeHabit').addEventListener('click',()=>closeModal('ovlHabit','modHabit'));
+$('cancelHabit').addEventListener('click',()=>closeModal('ovlHabit','modHabit'));
+$('ovlHabit').addEventListener('click',()=>closeModal('ovlHabit','modHabit'));
+$('saveHabit').addEventListener('click',()=>{
+ const n=$('hName').value.trim();
+ if(!n)return toast('✏️','Введите название привычки');
+ S.habits.push({id:Date.now(),name:n,color:hc,days:hDays.slice(),done:{},best:0});
+ $('hName').value='';closeModal('ovlHabit','modHabit');
+ save();renderHabits();toast('✨','Привычка создана!');confetti();});
+
+/* ================= НАСТРОЙКИ ================= */
+$('nameField').value=S.name;
+$('nameField').addEventListener('input',()=>{S.name=$('nameField').value;save();renderFocus();});
+function setGoal(v){S.goal=Math.max(15,Math.min(480,v));$('goalVal').textContent=S.goal+' мин';save();renderFocus();}
+$('goalVal').textContent=S.goal+' мин';
+$('goalMinus').addEventListener('click',()=>setGoal(S.goal-15));
+$('goalPlus').addEventListener('click',()=>setGoal(S.goal+15));
+function setScale(p){S.scale=p;$('scaleVal').textContent=p+'%';$('scaleRange').value=p;
+ document.documentElement.style.setProperty('--base',(16*p/100).toFixed(1)+'px');
+ document.querySelectorAll('.preset').forEach(x=>x.classList.toggle('on',+x.dataset.s===p));save();}
+$('scaleRange').value=S.scale;
+$('scaleRange').addEventListener('input',e=>setScale(+e.target.value));
+$('scMinus').addEventListener('click',()=>setScale(Math.max(70,S.scale-5)));
+$('scPlus').addEventListener('click',()=>setScale(Math.min(130,S.scale+5)));
+document.querySelectorAll('.preset').forEach(p=>p.addEventListener('click',()=>setScale(+p.dataset.s)));
+function pinUI(){$('pinStatus').textContent=S.pin?'🔒 PIN установлен':'PIN не установлен';}
+$('pinSet').addEventListener('click',()=>{
+ const v=$('pinField').value;
+ if(!/^\d{4}$/.test(v))return toast('🔢','Введите ровно 4 цифры');
+ S.pin=v;$('pinField').value='';save();pinUI();toast('🔒','PIN установлен');});
+$('resetAll').addEventListener('click',()=>{
+ if(!confirm('Удалить ВСЕ данные безвозвратно?'))return;
+ localStorage.removeItem(KEY);location.reload();});
+
+/* ================= ☁️ СИНХРОНИЗАЦИЯ ================= */
+const GOOGLE_CLIENT_ID='ВАШ_CLIENT_ID.apps.googleusercontent.com';
+const DRIVE_FILE='phonevault_pro.json';
+let gToken=null,gUser=null,gTokenClient=null,syncTimer=null;
+function gisReady(){return !!window.google&&!!google.accounts&&!!google.accounts.oauth2;}
+function ensureClient(){
+ if(!gisReady())return false;
+ if(!gTokenClient){
+  gTokenClient=google.accounts.oauth2.initTokenClient({
+   client_id:GOOGLE_CLIENT_ID,
+   scope:'https://www.googleapis.com/auth/drive.appdata openid email profile',
+   callback:async(resp)=>{
+    const wasOut=!gToken;
+    if(resp.error){toast('⚠️','Не удалось войти: '+resp.error);return;}
+    gToken=resp.access_token;gUser='';
+    try{
+     const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',
+      {headers:{Authorization:'Bearer '+gToken}});
+     const u=await r.json();gUser=u.email||'';
+    }catch(e){}
+    S.syncEmail=gUser;save();renderSync();
+    if(wasOut)toast('✅','Вход выполнен'+(gUser?': '+gUser:''));
+    cloudPull(true);}});
+ }
+ return true;}
+function signIn(){
+ if(!ensureClient())return toast('⏳','Модуль Google ещё загрузился — подождите секунду');
+ gTokenClient.requestAccessToken({prompt:''});}
+function signOut(){
+ if(gToken)google.accounts.oauth2.revoke(gToken,()=>{});
+ gToken=null;gUser=null;S.syncEmail='';save();renderSync();
+ toast('👋','Вы вышли из аккаунта');}
+function renewToken(){
+ return new Promise(res=>{
+  const prev=gTokenClient.callback;
+  gTokenClient.callback=resp=>{gTokenClient.callback=prev;
+   if(resp.access_token)gToken=resp.access_token;res(!!resp.access_token);};
+  gTokenClient.requestAccessToken({prompt:''});});}
+async function gFetch(url,opts={}){
+ opts.headers=Object.assign({},opts.headers,{Authorization:'Bearer '+gToken});
+ let r=await fetch(url,opts);
+ if(r.status===401&&gTokenClient){await renewToken();
+  opts.headers.Authorization='Bearer '+gToken;r=await fetch(url,opts);}
+ return r;}
+async function driveFind(){
+ const q="name='"+DRIVE_FILE+"'";
+ const r=await gFetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder'
+  +'&fields=files(id,name,modifiedTime)&q='+encodeURIComponent(q));
+ if(!r.ok)throw new Error(r.status);
+ const j=await r.json();return j.files&&j.files[0];}
+async function cloudPush(silent){
+ if(!gToken)return;
+ try{
+  const meta={name:DRIVE_FILE,parents:['appDataFolder'],mimeType:'application/json'};
+  const b='pv'+Date.now();
+  const body='--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+
+   JSON.stringify(meta)+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+
+   JSON.stringify(S)+'\r\n--'+b+'--';
+  const f=await driveFind();
+  const url=f?'https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=multipart'
+   :'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+  const r=await gFetch(url,{method:f?'PATCH':'POST',
+   headers:{'Content-Type':'multipart/related; boundary='+b},body});
+  if(!r.ok)throw new Error(r.status);
+  if(!silent)toast('☁️','Данные выгружены в облако');
+ }catch(e){if(!silent)toast('⚠️','Ошибка выгрузки — проверьте доступ к Google');}}
+async function cloudPull(silent){
+ if(!gToken)return;
+ try{
+  const f=await driveFind();
+  if(!f){if(!silent)toast('📭','В облаке пока нет копии — выгружаю текущие данные');return cloudPush(true);}
+  const r=await gFetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media');
+  if(!r.ok)throw new Error(r.status);
+  const cloud=await r.json();
+  const cT=cloud.updatedAt||0,lT=S.updatedAt||0;
+  if(cT>lT){
+   if(silent||confirm('В облаке более свежие данные ('+
+    new Date(cT).toLocaleString('ru-RU')+').\nЗаменить данные на этом устройстве?')){
+    const keep={syncEmail:S.syncEmail,syncAuto:S.syncAuto,pin:S.pin,theme:S.theme,scale:S.scale};
+    S=Object.assign(cloud,keep);
+    localStorage.setItem(KEY,JSON.stringify(S));
+    renderAll();toast('☁️','Данные загружены из облака');}}
+  else{cloudPush(true);
+   if(!silent)toast('☁️','Локальные данные новее — выгрузил их в облако');}
+ }catch(e){if(!silent)toast('⚠️','Ошибка загрузки — проверьте доступ к Google');}}
+function renderSync(){
+ $('syncStatus').textContent=gToken?(gUser||S.syncEmail||'Вход выполнен')
+  :(S.syncEmail?('Сессия истекла: '+S.syncEmail):'Не выполнен вход');
+ $('syncIn').textContent=gToken?'Выйти из аккаунта':'Войти через Google';
+ $('syncAuto').classList.toggle('on',S.syncAuto!==false);}
+function renderAll(){
+ $('nameField').value=S.name;$('goalVal').textContent=S.goal+' мин';
+ setScale(S.scale);pinUI();applyTheme();
+ renderFocus();renderGarden();renderMoney();renderHabits();renderPlan();}
+$('syncIn').addEventListener('click',()=>gToken?signOut():signIn());
+$('syncUp').addEventListener('click',()=>gToken?cloudPush(false):signIn());
+$('syncDown').addEventListener('click',()=>gToken?cloudPull(false):signIn());
+$('syncAuto').addEventListener('click',()=>{S.syncAuto=(S.syncAuto===false);save();renderSync();});
+$('expBtn').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='phonevault_backup_'+todayStr()+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ toast('📦','Файл резервной копии сохранён');});
+$('impBtn').addEventListener('click',()=>$('impFile').click());
+$('impFile').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{try{
+  const d=JSON.parse(rd.result);
+  if(typeof d.balance!=='number'||!d.focus)throw new Error('bad');
+  const keep={syncEmail:S.syncEmail,syncAuto:S.syncAuto,pin:S.pin,theme:S.theme,scale:S.scale};
+  S=Object.assign(d,keep);save();renderAll();
+  toast('📥','Данные импортированы');
+ }catch(err){toast('⚠️','Файл не похож на резервную копию');}};
+ rd.readAsText(f);e.target.value='';});
+
+/* ================= INIT ================= */
+rollDay();
+applyTheme();
+setScale(S.scale);
+pinUI();renderSync();
+renderFocus();renderGarden();renderMoney();renderHabits();renderPlan();
+if(S.syncEmail)setTimeout(()=>{if(ensureClient())renewToken();},800);
+</script>
+</body>
+</html>
