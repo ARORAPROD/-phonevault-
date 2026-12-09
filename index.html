@@ -129,6 +129,17 @@ h1:after{content:"";display:inline-block;width:.42rem;height:.42rem;border-radiu
 .sheet>div:before{content:"";display:block;width:2.5rem;height:.3rem;border-radius:9px;background:var(--bd);margin:-.5rem auto 1rem}
 .toast{box-shadow:var(--sh)}
 .tab.still>*,.tab.still .card,.tab.still .cell{animation:none!important}
+/* v2 */
+body:before{content:"";position:fixed;inset:0 0 auto 0;height:20rem;background:radial-gradient(60% 100% at 50% 0,var(--ac),transparent);opacity:.09;z-index:-1;pointer-events:none}
+.wkc{display:flex;align-items:flex-end;gap:.5rem;height:8rem}
+.wkc div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:.7rem;color:var(--mut)}
+.wkc i{display:block;background:var(--ac);border-radius:8px;min-height:.3rem;opacity:.3;margin-bottom:.3rem;transition:height .6s}
+.wkc .td{color:var(--fg);font-weight:700}.wkc .td i{opacity:1}
+.wkc small{font-size:.65rem;margin-bottom:.15rem}
+.tk.now{box-shadow:0 0 0 2px var(--ac)}.tk.now b:after{content:" · сейчас";color:var(--ac);font-size:.75rem;font-weight:600}
+#tmri{transition:font-size 1s}
+.lift{z-index:5;position:relative;transition:none;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.tgt{outline:2px dashed var(--ac);outline-offset:2px}
 </style><script>try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem('pvp6')).theme}catch(e){}</script></head><body>
 <div id="ld"><div class="lr"></div><b>PhoneVault</b><div class="lb"><i></i></div></div>
 <div id="t0" class="tab on"></div><div id="t1" class="tab"></div><div id="t2" class="tab"></div><div id="t3" class="tab"></div><div id="t4" class="tab"></div><div id="t5" class="tab"></div>
@@ -136,7 +147,7 @@ h1:after{content:"";display:inline-block;width:.42rem;height:.42rem;border-radiu
 <div class="nav" id="nav"></div>
 <div class="sheet" id="tm" onclick="if(event.target===this)cm('tm')"><div><h3 id="tmt">Новая задача</h3><div id="tmb"></div><div class="mf"><button class="btn gh" onclick="cm('tm')">Отмена</button><button class="btn" onclick="saveTask()">Сохранить ✓</button></div></div></div>
 <div class="sheet" id="hs" onclick="if(event.target===this)cm('hs')"><div id="hsb"></div></div>
-<div class="timer" id="tmr"><div id="tmri" style="font-size:3rem">🌱</div><b id="tmrt">00:00</b><button class="btn red" onclick="giveUp()">Сдаться 🥀</button></div>
+<div class="timer" id="tmr"><div id="tmri" style="font-size:3rem">🌱</div><b id="tmrt">00:00</b><div class="bar" style="width:12rem"><i id="tmrb" style="width:0"></i></div><button class="btn red" onclick="giveUp()">Сдаться 🥀</button></div>
 <div class="sheet" id="as" onclick="if(event.target===this)cm('as')"><div><h3 id="at" style="text-transform:none;font-size:1rem;color:var(--fg);letter-spacing:0"></h3><div id="ab"></div><div class="mf"><button class="btn gh" onclick="cm('as')">Отмена</button><button class="btn" onclick="askOk()">Подтвердить</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
@@ -144,13 +155,14 @@ const $=id=>document.getElementById(id),K='pvp6';
 const TY=[['📚','#5b8def'],['🎮','#3fb37f'],['🚶','#e0913a'],['🎸','#8b6ff0'],['📖','#d6589f'],['✨','#8a8a93']];
 const COL=['#6366f1','#e5484d','#e08a2e','#22a06b','#d6409f','#3b82f6','#8b5cf6','#14a3a3','#f97316'];
 const DN=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],ORD=[1,2,3,4,5,6,0],DEF={name:'',goal:120,scale:100,pin:'',xp:0,sessions:0,total:0,streak:0,lastGoal:'',theme:'dark',hc:false,tree:'🌳',fd:{},trees:[],bal:0,earned:0,lost:0,hist:[],habits:[],tasks:[],qc:{},off:0,sel:'',filter:-1,dur:30};
-let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(K)||'{}')),tab=0,tm=null,left=0,edT=null,tf={},hf={};
+let S=Object.assign({},JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem(K)||'{}')),tab=0,tm=null,left=0,edT=null,tf={},hf={};
 const save=()=>localStorage.setItem(K,JSON.stringify(S));
 const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const today=()=>key(new Date()),ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return key(d)};
 const vib=()=>navigator.vibrate&&navigator.vibrate(30);
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2500)}
 function confetti(){for(let i=0;i<30;i++){const e=document.createElement('div');e.className='cf';const s=6+Math.random()*8;e.style.cssText=`left:${Math.random()*100}vw;width:${s}px;height:${s*(Math.random()>.5?1:2)}px;background:${COL[i%9]};border-radius:${Math.random()>.5?'50%':'2px'};animation-delay:${Math.random()*.6}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),3300)}}
+const TITLES=['Росток','Саженец','Садовник','Лесник','Хранитель','Легенда'];
 const THEMES=[['dark','Тёмная','#0f0f11','#a5b4fc'],['light','Светлая','#f6f5f2','#4f46e5'],['sand','Песок','#f3ece0','#b45309'],['forest','Лес','#0e1612','#6ee7b7'],['midnight','Полночь','#000000','#ffffff'],['ocean','Океан','#0b1520','#5eb0ff'],['rose','Роза','#faf0f2','#d6336c'],['lavender','Лаванда','#f1eefa','#7048e8'],['mint','Мята','#eef6f2','#0f9d6e'],['sunset','Закат','#1a1013','#ff7a59']],TR=['🌳','🌲','🌴','🌵','🌸','🍎','🎋','🌻'];
 function scale(){document.documentElement.style.setProperty('--base',(16*S.scale/100)+'px');document.documentElement.dataset.theme=S.theme;document.querySelector('meta[name=theme-color]').content=(THEMES.find(t=>t[0]==S.theme)||THEMES[0])[2]}
 function setTheme(t){S.theme=t;scale();render()}
@@ -172,18 +184,19 @@ function askOk(){if($('ai')&&$('ai').value!==S.pin)return toast('❌ Невер�
 /* FOCUS */
 function rF(){const t=today(),m=S.fd[t]||0,p=Math.min(1,m/S.goal),q=S.qc[t]||{},tk=S.tasks.reduce((a,x)=>a+(x.done&&x.done[t]?1:0),0);
 $('t0').innerHTML=`<div class="top"><div><h1>PhoneVault</h1><div class="sub">${greet()}</div></div><div class="pill">🎯 ${S.sessions}</div></div>
-<div class="card"><span class="badge">⭐ Уровень ${lvl()}, ${S.xp} XP</span><div class="bar"><i style="width:${S.xp%100}%"></i></div>
+<div class="card"><span class="badge">⭐ ${TITLES[Math.min(lvl()-1,5)]} · ур. ${lvl()} · ${S.xp} XP</span><div class="bar"><i style="width:${S.xp%100}%"></i></div>
 <div class="ring"><svg width="100%" height="100%" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--bd)" stroke-width="14"/><circle cx="100" cy="100" r="90" fill="none" stroke="var(--ac)" stroke-width="14" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="${565.5*(1-p)}" style="transition:1s"/></svg><div><b>${m}</b><span class="sub" style="margin:0">из ${S.goal} мин · ${Math.round(p*100)}%</span></div></div>
 <div class="dur">${[5,15,30,60].map(d=>`<button class="pill ${S.dur==d?'on':''}" onclick="S.dur=${d};render()">${d}</button>`).join('')}<input class="in" type="number" inputmode="numeric" min="1" max="600" placeholder="мин" value="${[5,15,30,60].includes(S.dur)?'':S.dur}" style="width:4.5rem;flex:none;padding:.5rem;text-align:center;border-radius:100px" onchange="setDur(this.value)"></div>
 <div class="sub" style="text-align:center;margin:.2rem 0">Выбери дерево</div><div class="chips" style="justify-content:center">${TR.map(t=>`<button class="pill ${S.tree==t?'on':''}" style="padding:.35rem .65rem;font-size:1.3rem" onclick="S.tree='${t}';render()">${t}</button>`).join('')}</div>
 <button class="btn big" onclick="startF()">🔒 Начать фокус</button></div>
 <div class="row"><div class="card stat"><b>🔥 ${S.streak}</b><span>Дней подряд</span></div><div class="card stat"><b>⏱️ ${S.total}</b><span>Всего мин</span></div></div>
+<h3>📊 Неделя фокуса</h3><div class="card wkc">${[0,1,2,3,4,5,6].map(i=>{const k=ago((new Date().getDay()+6)%7-i),m=S.fd[k]||0,mx=Math.max(S.goal,...Object.values(S.fd).slice(-7),1);return `<div class="${k==t?'td':''}">${m?`<small>${m}</small>`:''}<i style="height:${Math.max(4,m/mx*100)}%"></i>${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}</div>`}).join('')}</div>
 <h3>🎯 Ежедневные квесты</h3>
 ${[['s','1 сессия фокуса',20,(S.fd[t]||0)>0?1:0,1],['t','Выполнить 3 задачи',30,tk,3],['h','Выполнить 1 привычку',15,S.habits.filter(h=>h.done[t]).length,1]].map(x=>`<div class="card quest ${q[x[0]]?'d':''}"><span>${q[x[0]]?'✅':'⬜'} ${x[1]}</span><span class="badge" style="margin:0">+${x[2]} XP · ${Math.min(x[3],x[4])}/${x[4]}</span></div>`).join('')}`}
 let endAt=0;
 function setDur(v){S.dur=Math.max(1,Math.min(600,Math.round(+v)||S.dur));render()}
 function startF(){if(!S.pin){toast('🔒 Сначала установите PIN в настройках');go(5);return}endAt=Date.now()+S.dur*60000;$('tmri').textContent=S.tree;$('tmr').style.display='flex';tickF();tm=setInterval(tickF,1000)}
-function tickF(){left=Math.round((endAt-Date.now())/1000);if(left<=0)return endF(true);$('tmrt').textContent=pad(Math.floor(left/60))+':'+pad(left%60)}
+function tickF(){left=Math.round((endAt-Date.now())/1000);if(left<=0)return endF(true);const pr=1-left/(S.dur*60);$('tmri').style.fontSize=(3+pr*4)+'rem';$('tmrb').style.width=(pr*100)+'%';$('tmrt').textContent=pad(Math.floor(left/60))+':'+pad(left%60)}
 function giveUp(){ask('Введите PIN, чтобы выйти из фокуса',()=>endF(false),true)}
 function endF(ok){clearInterval(tm);cm('as');$('tmr').style.display='none';const t=today();
  if(ok){S.sessions++;S.fd[t]=(S.fd[t]||0)+S.dur;S.total+=S.dur;const xp=Math.round(S.dur/5)*10;addXP(xp);S.trees.push(S.tree);toast(S.tree+' Дерево выросло! +'+xp+' XP');confetti();vib();
@@ -201,7 +214,7 @@ function rM(){const l=S.hist[0];
 $('t2').innerHTML=`<h1>💰 Деньги за оценки</h1><div class="sub">Учись — зарабатывай</div>
 <div class="card bal" id="bal"><div class="ind" style="${l?'':'display:none'}">${l?(l.a>0?'+':'')+l.a+'₽':''}</div><span>Баланс</span><b id="balv">${fm(S.bal)}</b></div>
 <div class="grid2">${[5,4,3,2].map(g=>`<button class="gr" style="background:${GC[g]}" onclick="grade(${g})">${g}<small>${GR[g]>0?'+':'−'}${Math.abs(GR[g])} ₽</small></button>`).join('')}</div>
-<div class="row"><div class="card stat"><b style="color:var(--ok)">${S.earned}</b><span>Заработано</span></div><div class="card stat"><b style="color:var(--bad)">${S.lost}</b><span>Потеряно</span></div><div class="card stat"><b style="color:var(--gd)">${S.hist.length}</b><span>Оценок</span></div></div>
+<div class="row"><div class="card stat"><b style="color:var(--ok)">${S.earned}</b><span>Заработано</span></div><div class="card stat"><b style="color:var(--bad)">${S.lost}</b><span>Потеряно</span></div><div class="card stat"><b style="color:var(--gd)">${S.hist.length}</b><span>Оценок · ср. ${S.hist.length?(S.hist.reduce((a,h)=>a+h.g,0)/S.hist.length).toFixed(1):'—'}</span></div></div>
 <div class="top" style="align-items:center"><h3 style="margin:1.4rem 0 .6rem">📜 История</h3>${S.hist.length>5?`<button class="pill" onclick="S.hc=!S.hc;render()">${S.hc?'Развернуть':'Свернуть'}</button>`:''}</div>${S.hc&&S.hist.length>5?`<div class="sub">Скрыто записей: ${S.hist.length}</div>`:S.hist.map(h=>`<div class="card hist"><b style="font-size:1.4rem">${h.g}</b><div><b style="color:${h.a>0?'var(--ok)':'var(--bad)'}">${h.a>0?'+':''}${h.a} ₽</b><small>${h.d} ${h.t}</small></div><button class="x" onclick="delG(${h.id})">✕</button></div>`).join('')||'<div class="empty"><span>🪙</span>Оценок пока нет</div>'}
 <button class="btn red big" onclick="resetM()">🗑️ Сбросить всё</button>`}
 function grade(g){const a=GR[g],n=new Date();S.bal+=a;a>0?S.earned+=a:S.lost-=a;S.hist.unshift({id:Date.now(),g,a,t:pad(n.getHours())+':'+pad(n.getMinutes()),d:today()});
@@ -224,7 +237,7 @@ $('t3').innerHTML=`<h1>Привычки ✨</h1><div class="card motiv" style="m
 <div class="grid2"><div class="card stat"><b>${cur}</b><span>Всего стрик</span></div><div class="card stat"><b>${dn}/${H.length}</b><span>Сегодня</span></div><div class="card stat"><b>${H.length?Math.round(dn/H.length*100):0}%</b><span>Успех</span></div><div class="card stat"><b>${best}</b><span>Лучший стрик</span></div></div>
 <div class="card heat">${wk.map(w=>`<div><i class="l${w.l}"></i>${w.d}</div>`).join('')}</div>
 <div class="chips">${AC.map(a=>`<div class="card ach ${best>=a[2]?'':'lk'}"><b>${a[0]}</b>${a[1]}</div>`).join('')}</div>
-${[...H].sort((a,b)=>(b.p??1)-(a.p??1)).map(h=>{const s=hs(h);return `<div class="card hab"><div class="dot" style="background:${h.c}" onclick="editH(${h.id})">${h.n[0].toUpperCase()}</div><div onclick="editH(${h.id})"><b>${h.n}</b><small>${lv(s)} · 🔥 ${s} · ${h.days.length==7?'каждый день':ORD.filter(d=>h.days.includes(d)).map(d=>DN[d]).join(' ')} · ${['низкий','средний','высокий'][h.p??1]} приоритет</small><div class="bar"><i style="width:${Math.min(100,s/30*100)}%;background:${h.c}"></i></div></div><button class="x" onclick="editH(${h.id})">✎</button><button class="chk ${h.done[t]?'on':''}" onclick="togH(${h.id})">${h.done[t]?'✓':''}</button></div>`}).join('')||'<div class="empty"><span>🌱</span>Пока нет привычек.<br>Нажми +, чтобы создать первую</div>'}`}
+${H.length>1?'<div class="sub" style="margin:.2rem 0 .6rem">Зажми привычку, чтобы переставить</div>':''}${H.map(h=>{const s=hs(h);return `<div class="card hab" data-kind="h" data-id="${h.id}" ontouchstart="hdown(event,this)"><div class="dot" style="background:${h.c}" onclick="editH(${h.id})">${h.n[0].toUpperCase()}</div><div onclick="editH(${h.id})"><b>${h.n}</b><small>${lv(s)} · 🔥 ${s} · ${h.days.length==7?'каждый день':ORD.filter(d=>h.days.includes(d)).map(d=>DN[d]).join(' ')} · ${['низкий','средний','высокий'][h.p??1]} приоритет</small><div class="bar"><i style="width:${Math.min(100,s/30*100)}%;background:${h.c}"></i></div></div><button class="x" onclick="editH(${h.id})">✎</button><button class="chk ${h.done[t]?'on':''}" onclick="togH(${h.id})">${h.done[t]?'✓':''}</button></div>`}).join('')||'<div class="empty"><span>🌱</span>Пока нет привычек.<br>Нажми +, чтобы создать первую</div>'}`}
 function togH(id){const h=S.habits.find(x=>x.id==id),t=today();if(h.done[t])delete h.done[t];else{h.done[t]=1;vib();const s=hs(h);toast('✨ '+h.n+' · стрик '+s);if(AC.some(a=>a[2]==s)){confetti();toast('🏆 Достижение!')}}quests();render()}
 function openH(id){const h=id?S.habits.find(x=>x.id==id):null;hf=h?{...h,days:[...h.days]}:{id:0,n:'',c:COL[0],days:[0,1,2,3,4,5,6],done:{}};if(hf.p==null)hf.p=1;
 $('hsb').innerHTML=`<h3 style="margin-top:0">${h?'Редактировать привычку':'Новая привычка'}</h3><input class="in" id="hn" placeholder="Название" value="${hf.n}"><label class="sub">Приоритет</label><div class="row" id="hp"></div><label class="sub">Цвет</label><div class="cs n9" id="hc"></div><label class="sub">Повтор по дням</label><div class="chips" id="hd"></div><div class="mf">${h?'<button class="btn red" onclick="ask(\'Удалить привычку?\',delH)">🗑️ Удалить</button>':''}<button class="btn" onclick="saveH()">Сохранить ✓</button></div>`;drawH();$('hs').classList.add('open')}
@@ -232,18 +245,33 @@ const editH=openH;
 function drawH(){$('hp').innerHTML=['Низкий','Средний','Высокий'].map((x,i)=>`<button class="pill ${hf.p==i?'on':''}" onclick="hf.p=${i};hf.n=$('hn').value;drawH()">${x}</button>`).join('');$('hc').innerHTML=COL.map(c=>`<div class="cc ${hf.c==c?'on':''}" style="background:${c};color:${c}" onclick="hf.c='${c}';hf.n=$('hn').value;drawH()"></div>`).join('');$('hd').innerHTML=ORD.map(i=>`<button class="pill ${hf.days.includes(i)?'on':''}" onclick="hf.days=hf.days.includes(${i})?hf.days.filter(x=>x!=${i}):[...hf.days,${i}];hf.n=$('hn').value;drawH()">${DN[i]}</button>`).join('')}
 function saveH(){hf.n=$('hn').value.trim();if(!hf.n)return toast('✏️ Введите название');if(hf.id){S.habits[S.habits.findIndex(x=>x.id==hf.id)]=hf}else{hf.id=Date.now();S.habits.push(hf)}cm('hs');render()}
 function delH(){S.habits=S.habits.filter(x=>x.id!=hf.id);cm('hs');render()}
+/* DRAG */
+let dg=null,dt=null;
+const dq=k=>document.querySelectorAll('[data-kind="'+k+'"]');
+function hdown(e,el){if(e.target.closest('button')||dq(el.dataset.kind).length<2)return;const t=e.touches[0];dg={id:el.dataset.id,kind:el.dataset.kind,el,x0:t.clientX,y0:t.clientY,sy:scrollY,on:false,tgt:null};clearTimeout(dt);dt=setTimeout(()=>{if(!dg)return;dg.on=true;el.style.animation='none';el.classList.add('lift');vib()},350)}
+document.addEventListener('touchmove',function(e){if(!dg)return;const t=e.touches[0];if(!dg.on){if(Math.abs(t.clientY-dg.y0)>8||Math.abs(t.clientX-dg.x0)>8){clearTimeout(dt);dg=null}return}
+e.preventDefault();if(t.clientY<90)scrollBy(0,-10);else if(t.clientY>innerHeight-130)scrollBy(0,10);
+dg.el.style.transform=`translateY(${t.clientY-dg.y0+scrollY-dg.sy}px) scale(1.03)`;dg.tgt=null;
+dq(dg.kind).forEach(x=>{const r=x.getBoundingClientRect(),on=x!==dg.el&&t.clientY>r.top&&t.clientY<r.bottom;x.classList.toggle('tgt',on);if(on)dg.tgt=x.dataset.id})},{passive:false});
+function hend(e){clearTimeout(dt);if(!dg)return;const g=dg;dg=null;if(!g.on)return;if(e.cancelable)e.preventDefault();
+g.el.classList.remove('lift');g.el.style.transform='';g.el.style.animation='';document.querySelectorAll('.tgt').forEach(x=>x.classList.remove('tgt'));
+if(e.type=='touchend'&&g.tgt&&g.tgt!=g.id){
+ if(g.kind=='h'){const i=S.habits.findIndex(x=>x.id==g.id),j=S.habits.findIndex(x=>x.id==g.tgt);if(i>-1&&j>-1){S.habits.splice(j,0,S.habits.splice(i,1)[0]);vib()}}
+ else{const ids=tfor(S.sel).map(x=>String(x.id)),i=ids.indexOf(g.id),j=ids.indexOf(g.tgt);if(i>-1&&j>-1){ids.splice(j,0,ids.splice(i,1)[0]);S.tord=S.tord||{};S.tord[S.sel]=ids.map(Number);vib()}}}
+render()}
+document.addEventListener('touchend',hend,{passive:false});document.addEventListener('touchcancel',hend,{passive:false});
 /* PLANNER */
 const fd=m=>pad(Math.floor(m/60))+':'+pad(m%60),tmin=s=>{const[a,b]=s.split(':');return +a*60+ +b},dur=m=>(Math.floor(m/60)?Math.floor(m/60)+'ч ':'')+(m%60?m%60+'мин':'');
 function wdays(){const n=new Date(),dw=(n.getDay()+6)%7;n.setDate(n.getDate()-dw+S.off*7);return Array.from({length:7},(_,i)=>{const d=new Date(n);d.setDate(n.getDate()+i);return d})}
-function tfor(k){const dw=new Date(k).getDay();return S.tasks.filter(x=>(x.days.length&&!x.once)?(k>=x.date&&x.days.includes(dw)):x.date==k).sort((a,b)=>a.s-b.s)}
-function rP(){const W=wdays(),t=today();if(!S.sel||!W.some(d=>key(d)==S.sel))S.sel=W.some(d=>key(d)==t)?t:key(W[0]);
+function tfor(k){const dw=new Date(k).getDay(),r=S.tasks.filter(x=>(x.days.length&&!x.once)?(k>=x.date&&x.days.includes(dw)):x.date==k).sort((a,b)=>a.s-b.s),o=S.tord&&S.tord[k];if(o){const p=id=>{const i=o.indexOf(id);return i<0?1e9:i};r.sort((a,b)=>p(a.id)-p(b.id)||a.s-b.s)}return r}
+function rP(){const W=wdays(),t=today(),nm=new Date().getHours()*60+new Date().getMinutes();if(!S.sel||!W.some(d=>key(d)==S.sel))S.sel=W.some(d=>key(d)==t)?t:key(W[0]);
  const all=tfor(S.sel),L=all.filter(x=>S.filter<0||x.ty==S.filter),dn=all.filter(x=>x.done&&x.done[S.sel]).length,tt=all.reduce((a,x)=>a+(x.e-x.s),0),pc=all.length?dn/all.length*100:0;
 $('t4').innerHTML=`<h1>Планировщик 📅</h1><div class="wk"><button onclick="S.off--;render()">‹</button><span onclick="S.off=0;S.sel='';render()" style="padding:.3rem .8rem;border-radius:100px;border:1px solid var(--bd)">${S.off==0?'Эта неделя':S.off>0?'+'+S.off+' нед.':S.off+' нед.'}</span><button onclick="S.off++;render()">›</button></div>
 <div class="days">${W.map(d=>{const k=key(d);return `<div class="dy ${k==t?'td':''} ${k==S.sel?'sel':''}" onclick="S.sel='${k}';render()">${DN[d.getDay()]}<b>${d.getDate()}</b></div>`}).join('')}</div>
 <div class="row"><div class="card stat"><b>${all.length}</b><span>Задач</span></div><div class="card stat"><b>${dn}</b><span>Готово</span></div><div class="card stat"><b style="font-size:1.1rem">${dur(tt)||'0'}</b><span>Всего</span></div></div>
 <div class="card"><div class="top"><span>Прогресс дня</span><b>${Math.round(pc)}%</b></div><div class="bar" style="margin-top:.5rem"><i style="width:${pc}%"></i></div></div>
 <div class="chips"><button class="pill ${S.filter<0?'on':''}" onclick="S.filter=-1;render()">Все</button>${TY.map((x,i)=>`<button class="pill ${S.filter==i?'on':''}" onclick="S.filter=${i};render()">${x[0]}</button>`).join('')}</div>
-<div class="tl">${L.map((x,i,a)=>{const c=TY[x.ty][1];return `<div class="tk ${x.done&&x.done[S.sel]?'d':''}" style="background:${c}22;border-left:3px solid ${c}">${i&&fd(a[i-1].s).slice(0,2)==fd(x.s).slice(0,2)?'':`<span class="h" style="top:.4rem">${fd(x.s)}</span>`}<div onclick="openT(${x.id})"><b>${TY[x.ty][0]} ${x.n}</b><pre>${x.ev?fd(x.s):fd(x.s)+'-'+fd(x.e)+'     '+dur(x.e-x.s)}</pre><small>${['Низкий','Средний','Высокий'][x.p]} приоритет</small></div><button class="chk ${x.done&&x.done[S.sel]?'on':''}" onclick="togT(${x.id})">${x.done&&x.done[S.sel]?'✓':''}</button></div>`}).join('')||'<div class="empty"><span>🌤️</span>Свободный день.<br>Нажми +, чтобы добавить задачу</div>'}</div>`}
+${L.length>1?'<div class="sub" style="margin:.2rem 0 .6rem">Зажми задачу, чтобы переставить</div>':''}<div class="tl">${L.map((x,i,a)=>{const c=TY[x.ty][1];return `<div data-id="${x.id}" data-kind="t" ontouchstart="hdown(event,this)" class="tk ${x.done&&x.done[S.sel]?'d':''} ${S.sel==t&&!x.ev&&nm>=x.s&&nm<x.e?'now':''}" style="background:${c}22;border-left:3px solid ${c}">${i&&fd(a[i-1].s).slice(0,2)==fd(x.s).slice(0,2)?'':`<span class="h" style="top:.4rem">${fd(x.s)}</span>`}<div onclick="openT(${x.id})"><b>${TY[x.ty][0]} ${x.n}</b><pre>${x.ev?fd(x.s):fd(x.s)+'-'+fd(x.e)+'     '+dur(x.e-x.s)}</pre><small>${['Низкий','Средний','Высокий'][x.p]} приоритет</small></div><button class="chk ${x.done&&x.done[S.sel]?'on':''}" onclick="togT(${x.id})">${x.done&&x.done[S.sel]?'✓':''}</button></div>`}).join('')||'<div class="empty"><span>🌤️</span>Свободный день.<br>Нажми +, чтобы добавить задачу</div>'}</div>`}
 function togT(id){const x=S.tasks.find(a=>a.id==id);x.done=x.done||{};if(x.done[S.sel])delete x.done[S.sel];else{x.done[S.sel]=1;vib();toast('✅ '+x.n)}quests();render()}
 function openT(id){const x=id?S.tasks.find(a=>a.id==id):null;tf=x?{...x,days:[...x.days]}:{id:0,n:'',ty:0,p:1,s:540,e:600,ev:0,days:[],date:S.sel,done:{}};$('tmt').textContent=x?'Задача':'Новая задача';
 bodyT();$('tm').classList.add('open')}
