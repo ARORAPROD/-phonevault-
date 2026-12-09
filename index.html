@@ -311,13 +311,13 @@ function bodyT(){$('tmb').innerHTML=`<label>Название</label><input class
 <div class="sw" onclick="tgl('once')"><span>☝️ Без повторения</span><i class="${tf.once?'on':''}"></i></div>
 <label>Цвет</label><div class="cs" id="tty"></div><label>Приоритет</label><div class="row" id="tp"></div>
 <div class="row"><div><label>Начало</label><input class="in" id="ts" type="text" inputmode="numeric" maxlength="5" placeholder="09:00" autocomplete="off" onfocus="this.select()" oninput="this.value=fmtT(this.value)" onblur="this.value=fd(tmin(this.value));durSync()" value="${fd(tf.s)}"></div>${tf.ev?'':`<div><label>Конец</label><input class="in" id="tend" type="text" inputmode="numeric" maxlength="5" placeholder="09:00" autocomplete="off" onfocus="this.select()" oninput="this.value=fmtT(this.value)" onblur="this.value=fd(tmin(this.value));durSync()" value="${fd(tf.e)}"></div>`}</div>
-${tf.ev?'':`<label>Длительность (ч : мин)</label><div class="row"><input class="in" type="number" id="dh" min="0" onchange="endSync()"><input class="in" type="number" id="dm" min="0" max="59" onchange="endSync()"></div>`}
+${tf.ev?'':`<label>Длительность (ч:мин)</label><input class="in" id="dd" type="text" inputmode="numeric" maxlength="5" placeholder="01:00" autocomplete="off" onfocus="this.select()" oninput="this.value=fmtT(this.value)" onblur="this.value=fd(tmin(this.value));endSync()" style="text-align:center;letter-spacing:.05em">`}
 ${tf.once?'':`<label>Повтор по дням</label><div class="chips" id="trp"></div>`}
 ${tf.id?'<button class="btn red" style="margin:1rem 0 0;width:100%" onclick="delT()">🗑️ Удалить</button>':''}`;drawT();if(!tf.ev)durSync()}
 function tgl(k){tf.n=$('tn').value;tf.s=tmin($('ts').value);if($('tend'))tf.e=tmin($('tend').value);tf[k]=tf[k]?0:1;if(k=='ev'&&!tf.ev&&tf.e<=tf.s)tf.e=Math.min(tf.s+60,1439);if(k=='once'&&tf.once)tf.days=[];bodyT()}
 function drawT(){$('tty').innerHTML=TY.map((x,i)=>`<div class="cc ${tf.ty==i?'on':''}" style="background:${x[1]};color:${x[1]}" onclick="tf.ty=${i};drawT()">${x[0]}</div>`).join('');$('tp').innerHTML=['Низкий','Средний','Высокий'].map((x,i)=>`<button class="pill ${tf.p==i?'on':''}" onclick="tf.p=${i};drawT()">${x}</button>`).join('');if($('trp'))$('trp').innerHTML=ORD.map(i=>`<button class="pill ${tf.days.includes(i)?'on':''}" onclick="tf.days=tf.days.includes(${i})?tf.days.filter(x=>x!=${i}):[...tf.days,${i}];drawT()">${DN[i]}</button>`).join('')}
-function durSync(){if(!$('tend'))return;const d=Math.max(0,tmin($('tend').value)-tmin($('ts').value));$('dh').value=Math.floor(d/60);$('dm').value=d%60}
-function endSync(){const e=tmin($('ts').value)+ +$('dh').value*60+ +$('dm').value;$('tend').value=fd(Math.min(e,1439))}
+function durSync(){if(!$('tend'))return;const d=Math.max(0,tmin($('tend').value)-tmin($('ts').value));$('dd').value=fd(d)}
+function endSync(){const e=tmin($('ts').value)+tmin($('dd').value);$('tend').value=fd(Math.min(e,1439))}
 function saveTask(){tf.n=$('tn').value.trim();if(!tf.n)return toast('✏️ Введите название');tf.ev=tf.ev?1:0;if(tf.once)tf.days=[];tf.s=tmin($('ts').value);tf.e=tf.ev?tf.s:tmin($('tend').value);
  if(tf.id)S.tasks[S.tasks.findIndex(a=>a.id==tf.id)]=tf;else{tf.id=Date.now();S.tasks.push(tf)}cm('tm');toast('✓ Сохранено');render();if(vid)drawV()}
 function delT(){S.tasks=S.tasks.filter(a=>a.id!=tf.id);cm('tm');render();if(vid)drawV()}
@@ -336,3 +336,4 @@ function resetAll(){ask('Удалить ВСЕ данные во всех вкл
 function unlock(){if($('lp').value===S.pin){$('lock').style.display='none';$('lp').value=''}}
 scale();render();setTimeout(()=>{$('ld').classList.add('out');setTimeout(()=>$('ld').remove(),500)},1300);
 </script></body></html>
+
