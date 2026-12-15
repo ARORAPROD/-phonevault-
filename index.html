@@ -252,7 +252,14 @@ function quests(){const t=today(),q=S.qc[t]=S.qc[t]||{};
  ck('s',(S.fd[t]||0)>0,20,'сессия');
  ck('t',S.tasks.reduce((a,x)=>a+(x.done&&x.done[t]?1:0),0)>=3,30,'3 задачи');
  ck('h',S.habits.some(h=>h.done[t]),15,'привычка')}
-function go(i){vib();fresh=true;tab=i;document.querySelectorAll('.tab').forEach((e,j)=>e.classList.toggle('on',j==i));$('fab').classList.toggle('on',i==3||i==4);render();scrollTo(0,0)}
+function resetCalendar(i){const t=today();if(i===2){S.moff=0;S.msel=t}if(i===3){S.hoff=0;S.hsel=t}if(i===4){S.off=0;S.sel=t;S.filter=-1}}
+let calendarDate=today();
+function refreshCalendarDate(){const t=today();if(t===calendarDate)return;calendarDate=t;[2,3,4].forEach(resetCalendar);if([2,3,4].includes(tab))render()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCalendarDate()});
+window.addEventListener('pageshow',refreshCalendarDate);
+setInterval(refreshCalendarDate,30000);
+[2,3,4].forEach(resetCalendar);
+function go(i){vib();fresh=true;resetCalendar(i);tab=i;document.querySelectorAll('.tab').forEach((e,j)=>e.classList.toggle('on',j==i));$('fab').classList.toggle('on',i==3||i==4);render();scrollTo(0,0)}
 const NAVI=[['🏠','Фокус'],['🌳','Сад'],['💰','Деньги'],['✨','Привычки'],['📅','План'],['⚙️','Настр.'],['📱','Экран']];
 const navOrder=()=>{let o=S.tabs;if(Array.isArray(o)&&o.length==6&&[0,1,2,3,4,5].every(x=>o.includes(x)))o=[...o,6];return Array.isArray(o)&&o.length==7&&[0,1,2,3,4,5,6].every(x=>o.includes(x))?o:[0,1,2,3,4,6,5]};
 function drawNav(){$('nav').innerHTML=navOrder().map(i=>`<button data-i="${i}" onclick="go(${i})"><span>${NAVI[i][0]}</span>${NAVI[i][1]}</button>`).join('')}
