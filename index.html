@@ -528,8 +528,10 @@ function rS(){$('t5').innerHTML=`<h1>Настройки ⚙️</h1><div class="s
 function sc(v){S.scale=Math.min(130,Math.max(70,v));scale();render()}
 function resetAll(){ask('Удалить ВСЕ данные во всех вкладках? Это нельзя отменить.',()=>{localStorage.removeItem(K);S=JSON.parse(JSON.stringify(DEF));S.seen=1;scale();document.querySelectorAll('.sheet.open,.full.open').forEach(e=>e.classList.remove('open'));vid=null;go(0);boot();setTimeout(()=>toast('🗑️ Все данные удалены'),1700)})}
 function boot(){let l=$('ld');if(!l){l=document.createElement('div');l.id='ld';l.innerHTML='<div class="lr"></div><b>PhoneVault</b><div class="lb"><i></i></div>';document.body.prepend(l)}
- setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),500)},1300);
- if(!S.seen&&!S.sessions&&!S.tasks.length&&!S.habits.length&&!S.hist.length)setTimeout(welcome,1800)}
+ const loadMs=500+Math.floor(Math.random()*1501),fadeMs=Math.min(300,Math.round(loadMs*.25));
+ l.style.transitionDuration=fadeMs+'ms';const bar=l.querySelector('.lb i');if(bar){bar.style.animation='none';void bar.offsetWidth;bar.style.animation='ldb '+(loadMs-fadeMs)+'ms ease-out forwards'}
+ setTimeout(()=>{l.classList.add('out');setTimeout(()=>l.remove(),fadeMs)},loadMs-fadeMs);
+ if(!S.seen&&!S.sessions&&!S.tasks.length&&!S.habits.length&&!S.hist.length)setTimeout(welcome,loadMs)}
 if(!S.baseSys)S.baseSys=sysDark()?'d':'l';
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{scale();render()})}catch(e){}
 try{S.tasks.forEach(x=>{delete x.off});scale();render();$('startupHelp').remove();if(storageIssue){const n=document.createElement('div');n.className='sub';n.style.padding='0 1.1rem';n.textContent='Хранилище недоступно или данные не читаются. Изменения не сохраняются; исходные данные не перезаписаны.';document.body.prepend(n)}boot()}catch(e){$('ld')?.remove();console.error(e);$('startupStatus').textContent='Ошибка инициализации: '+e.message;}
