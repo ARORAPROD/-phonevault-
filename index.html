@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="PhoneVault">
-<title>PhoneVault Pro 7.0 — Release 2.3</title>
+<title>PhoneVault Pro 7.0 — Release 2.4</title>
 <style>
 :root{--base:16px;--ok:#22a06b;--bad:#e5484d;--gd:#d89614;--g1:var(--ac);--gold:var(--gd);--bg:#0f0f11;--fg:#f4f4f5;--mut:#8a8a93;--card:#18181b;--bd:#26262b;--ac:#a5b4fc;--acf:#0f0f11}
 [data-theme=light]{--bg:#f6f5f2;--fg:#18181b;--mut:#76767f;--card:#fff;--bd:#e7e5e0;--ac:#4f46e5;--acf:#fff}
@@ -528,7 +528,7 @@ function delTask(id){const o=S.tasks.find(a=>a.id==id);if(!o)return;
 function afterDel(){cm('tm');toast('🗑️ Удалено');if(vid)closeV();else render()}
 const cm=id=>$(id).classList.remove('open'),fab=()=>tab==3?openH():openT();
 /* SETTINGS */
-function rS(){$('t5').innerHTML=`<h1>Настройки ⚙️</h1><div class="sub">PhoneVault Pro 7.0 — Release 2.3</div>
+function rS(){$('t5').innerHTML=`<h1>Настройки ⚙️</h1><div class="sub">PhoneVault Pro 7.0 — Release 2.4</div>
 <div class="card set"><h3>Лесное оформление</h3><p class="sub">Выберите режим яркости</p><div class="chips">${[['light','Светлая'],['dark','Тёмная'],['auto','Автоматическая']].map(([v,n])=>`<button class="pill ${S.mode===v?'on':''}" onclick="setMode('${v}')">${n}</button>`).join('')}</div></div><div class="card set"><h3 style="margin-top:0">👤 Профиль</h3><input class="in" placeholder="Ваше имя" value="${esc(S.name)}" onchange="S.name=this.value;save()"></div>
 <div class="card set"><h3 style="margin-top:0">🧭 Порядок вкладок</h3><div class="sub" style="margin:0 0 .6rem">Зажми вкладку и перетащи или используй стрелки. Сверху вниз — слева направо в нижнем меню</div>${navOrder().map(i=>`<div class="ev" data-kind="n" data-id="${i}" ontouchstart="hdown(event,this)" style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:.75rem .9rem;margin-bottom:.4rem"><span>${pvIcon(i)} ${NAVI[i][1]}</span><span style="display:flex;align-items:center;gap:6px"><button class="pill" aria-label="Выше" onclick="moveNav(${i},-1)" ${navOrder()[0]===i?'disabled':''}>↑</button><button class="pill" aria-label="Ниже" onclick="moveNav(${i},1)" ${navOrder().at(-1)===i?'disabled':''}>↓</button><span style="color:var(--mut)">☰</span></span></div>`).join('')}<button class="btn gh" onclick="resetNav()">Восстановить порядок</button></div>
 <div class="card set"><h3 style="margin-top:0">🎯 Цели</h3><label>Дневная цель фокуса (мин)</label><div class="step"><button onclick="S.goal=Math.max(10,S.goal-10);render()">−</button><b>${S.goal}</b><button onclick="S.goal+=10;render()">+</button></div></div>
@@ -568,7 +568,19 @@ function showGardenChooser(){
  const del=document.createElement('button');del.type='button';del.textContent='Удалить';del.style.cssText='flex-shrink:0;color:#d65b5b;padding:12px 8px';del.setAttribute('aria-label','Удалить мир '+id);
  del.onclick=()=>{if(!confirm('Удалить мир '+id+'? Весь его прогресс будет потерян. Отменить удаление нельзя.'))return;try{const worlds=pvRead('pv_garden_worlds');delete worlds[id];localStorage.setItem('pv_garden_worlds',JSON.stringify(worlds));const live=pvRead('phonevault_garden_v1');if(valid(live)&&String(live.worldId??live.seed)===id)localStorage.removeItem('phonevault_garden_v1');d.remove();showGardenChooser();}catch(e){alert('Не удалось удалить мир.')}};
  row.append(b,del);box.append(row)}
- d.querySelector('#gardenCreate').onclick=()=>{const survival=d.querySelector('#gardenNewSurvival').checked;enter();const f=moduleFrames[1];f.addEventListener('load',()=>{try{const doc=f.contentDocument;const c=doc.getElementById('survival');if(c)c.checked=survival;f.contentWindow.newWorld()}catch(e){alert('Не удалось создать мир.')}},{once:true})};
+ d.querySelector('#gardenCreate').onclick=()=>{
+ const survival=d.querySelector('#gardenNewSurvival').checked;
+ const era=Math.floor(Math.random()*epochs.length), seed=Math.floor(Math.random()*2147483647);
+ const id=Date.now().toString(36)+'-'+seed.toString(36);
+ const w={seed,x:0,y:0,size:32,coins:0,bag:Array(36).fill(null),changes:{},skills:{garden:0,build:0,fish:0,mine:0,trade:0,explore:0,craft:0},settings:{quality:32,fps:60,control:'joy',camera:'top'},facing:{x:0,y:1},era,originEra:era,worldId:id,survival,energy:100,tech:{},history:[],marketSales:{},nation:{population:0,treasury:0}};
+ try{const saved=pvRead('pv_garden_worlds');if(currentId!==null)saved[currentId]=current;saved[id]=w;localStorage.setItem('pv_garden_worlds',JSON.stringify(saved));}catch(e){alert('Не удалось создать мир: проверьте свободное место.');return}
+ d.innerHTML='<div style="text-align:center;padding:24px 0"><h2>Выбор эпохи</h2><p class="sub" id="eraStatus">Определяем историю нового мира…</p><div id="eraSymbol" style="font-size:64px;margin:24px 0">⌛</div><h2 id="eraName" style="min-height:3em;display:grid;place-items:center"></h2><div class="home-progress"><i id="eraProgress" style="width:0%;transition:width .15s linear"></i></div><p id="eraOdds" class="sub">13 эпох · равные шансы</p><button class="btn" id="eraEnter" hidden>Войти в мир →</button></div>';
+ const icons=['🪨','🏺','⚒️','🏛️','🏰','🎨','🏭','💡','🏙️','💻','🤖','🚀','✨'];
+ const name=d.querySelector('#eraName'),symbol=d.querySelector('#eraSymbol'),bar=d.querySelector('#eraProgress');
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const delays=reduced?[0]:[75,75,80,85,90,100,110,120,140,160,190,230,280,350,450,550];
+ let step=0;const tick=()=>{if(!d.isConnected||$('t1').classList.contains('hidden'))return;const last=step===delays.length-1;const n=last?era:(era+step+1)%epochs.length;name.textContent=epochs[n];symbol.textContent=icons[n];bar.style.width=((step+1)/delays.length*100)+'%';if(last){d.querySelector('#eraStatus').textContent='Ваша эпоха определена!';d.querySelector('#eraOdds').textContent='Вероятность: 1 из 13';const b=d.querySelector('#eraEnter');b.hidden=false;b.onclick=()=>choose(id,w);return}step++;setTimeout(tick,delays[step]);};tick();
+ };
 
 }
 
