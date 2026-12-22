@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="PhoneVault">
-<title>PhoneVault Pro 7.0 — Release 2.2</title>
+<title>PhoneVault Pro 7.0 — Release 2.3</title>
 <style>
 :root{--base:16px;--ok:#22a06b;--bad:#e5484d;--gd:#d89614;--g1:var(--ac);--gold:var(--gd);--bg:#0f0f11;--fg:#f4f4f5;--mut:#8a8a93;--card:#18181b;--bd:#26262b;--ac:#a5b4fc;--acf:#0f0f11}
 [data-theme=light]{--bg:#f6f5f2;--fg:#18181b;--mut:#76767f;--card:#fff;--bd:#e7e5e0;--ac:#4f46e5;--acf:#fff}
@@ -270,7 +270,7 @@ function quests(){const t=today(),q=S.qc[t]=S.qc[t]||{};
  ck('s',(S.fd[t]||0)>0,20,'сессия');
  ck('t',S.tasks.reduce((a,x)=>a+(x.done&&x.done[t]?1:0),0)>=3,30,'3 задачи');
  ck('h',S.habits.some(h=>h.done[t]),15,'привычка')}
-function go(i){if(i===1&&activeModule!==1&&!gardenEntryApproved){showGardenChooser();return;} if(![0,1,2,3,4,5,7,8].includes(i))i=8;switchModule(i);if(i===2){S.moff=0;S.msel=today()}if(i===3)S.hsel=today();if(i===4)S.sel=today();vib();fresh=true;tab=i;document.querySelectorAll('.tab').forEach((e,j)=>e.classList.toggle('on',j==i));$('fab').classList.toggle('on',i==3||i==4);render();scrollTo(0,0)}
+function go(i){if(i===1&&!gardenEntryApproved){if(moduleFrames[1]){switchModule(8)}switchModule(6);tab=1;fresh=true;document.querySelectorAll('.tab').forEach((e,j)=>e.classList.toggle('on',j===1));$('fab').classList.remove('on');render();showGardenChooser();scrollTo(0,0);return;} if(![0,1,2,3,4,5,7,8].includes(i))i=8;switchModule(i);if(i===2){S.moff=0;S.msel=today()}if(i===3)S.hsel=today();if(i===4)S.sel=today();vib();fresh=true;tab=i;document.querySelectorAll('.tab').forEach((e,j)=>e.classList.toggle('on',j==i));$('fab').classList.toggle('on',i==3||i==4);render();scrollTo(0,0)}
 const NAVI=[['⏱️','Фокус'],['🌳','Сад'],['💰','Деньги'],['✨','Привычки'],['📅','Планирование'],['⚙️','Настройки'],['📱','Экран'],['🛒','Магазин'],['🏠','Главная']];
 const NAV_DEFAULT=[8,0,2,4,1,7,5];
 const navOrder=()=>{const a=Array.isArray(S.tabs)?S.tabs.map(Number):[];return [...new Set([...a.filter(i=>NAV_DEFAULT.includes(i)),...NAV_DEFAULT])];};
@@ -528,7 +528,7 @@ function delTask(id){const o=S.tasks.find(a=>a.id==id);if(!o)return;
 function afterDel(){cm('tm');toast('🗑️ Удалено');if(vid)closeV();else render()}
 const cm=id=>$(id).classList.remove('open'),fab=()=>tab==3?openH():openT();
 /* SETTINGS */
-function rS(){$('t5').innerHTML=`<h1>Настройки ⚙️</h1><div class="sub">PhoneVault Pro 7.0 — Release 2.2</div>
+function rS(){$('t5').innerHTML=`<h1>Настройки ⚙️</h1><div class="sub">PhoneVault Pro 7.0 — Release 2.3</div>
 <div class="card set"><h3>Лесное оформление</h3><p class="sub">Выберите режим яркости</p><div class="chips">${[['light','Светлая'],['dark','Тёмная'],['auto','Автоматическая']].map(([v,n])=>`<button class="pill ${S.mode===v?'on':''}" onclick="setMode('${v}')">${n}</button>`).join('')}</div></div><div class="card set"><h3 style="margin-top:0">👤 Профиль</h3><input class="in" placeholder="Ваше имя" value="${esc(S.name)}" onchange="S.name=this.value;save()"></div>
 <div class="card set"><h3 style="margin-top:0">🧭 Порядок вкладок</h3><div class="sub" style="margin:0 0 .6rem">Зажми вкладку и перетащи или используй стрелки. Сверху вниз — слева направо в нижнем меню</div>${navOrder().map(i=>`<div class="ev" data-kind="n" data-id="${i}" ontouchstart="hdown(event,this)" style="background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:.75rem .9rem;margin-bottom:.4rem"><span>${pvIcon(i)} ${NAVI[i][1]}</span><span style="display:flex;align-items:center;gap:6px"><button class="pill" aria-label="Выше" onclick="moveNav(${i},-1)" ${navOrder()[0]===i?'disabled':''}>↑</button><button class="pill" aria-label="Ниже" onclick="moveNav(${i},1)" ${navOrder().at(-1)===i?'disabled':''}>↓</button><span style="color:var(--mut)">☰</span></span></div>`).join('')}<button class="btn gh" onclick="resetNav()">Восстановить порядок</button></div>
 <div class="card set"><h3 style="margin-top:0">🎯 Цели</h3><label>Дневная цель фокуса (мин)</label><div class="step"><button onclick="S.goal=Math.max(10,S.goal-10);render()">−</button><b>${S.goal}</b><button onclick="S.goal+=10;render()">+</button></div></div>
@@ -549,17 +549,17 @@ function flushCoins(){let g=pvRead('phonevault_garden_v1'),n=Number(localStorage
 
 var gardenEntryApproved=false;
 function showGardenChooser(){
- const old=document.getElementById('gardenChooser');if(old)return;
+ const old=document.getElementById('gardenChooser');if(old)old.remove();
  const current=pvRead('phonevault_garden_v1'), stored=pvRead('pv_garden_worlds');
  const valid=w=>w&&Array.isArray(w.bag)&&w.changes&&w.settings;
  const list=new Map(Object.entries(stored).filter(([id,w])=>valid(w)));
  const currentId=valid(current)?String(current.worldId??current.seed):null;
  if(currentId!==null)list.set(currentId,current);
  const epochs=['Каменный век','Бронзовый век','Железный век','Античность','Средневековье','Возрождение','Индустриальная эпоха','Электрическая эпоха','Современность','Информационная эпоха','Роботизация','Космическая эпоха','Эпоха будущего'];
- const d=document.createElement('dialog');d.id='gardenChooser';d.style.cssText='width:min(92vw,480px);max-height:85dvh;overflow:auto;border:1px solid var(--bd);border-radius:24px;padding:20px;background:var(--bg);color:var(--tx);';
- d.innerHTML='<h2>🌿 Выбор мира</h2><p>Выберите мир для входа в сад.</p><div id="gardenWorldList"></div><p><label><input type="checkbox" id="gardenNewSurvival"> Режим энергии</label></p><button id="gardenCreate">＋ Создать мир</button> <button id="gardenCancel">Отмена</button>';
- document.body.append(d);d.addEventListener('close',()=>d.remove());
- function enter(){d.close();gardenEntryApproved=true;try{go(1)}finally{gardenEntryApproved=false}}
+ const d=document.createElement('section');d.id='gardenChooser';d.className='card';d.style.cssText='padding:20px;';
+ d.innerHTML='<h2>Выбор мира</h2><p class="sub">Выберите сохранённый мир или создайте новый.</p><div id="gardenWorldList"></div><p><label><input type="checkbox" id="gardenNewSurvival"> Режим энергии</label></p><button class="btn" id="gardenCreate">＋ Создать мир</button>';
+ $('t1').replaceChildren();const heading=document.createElement('h1');heading.textContent='Лес';$('t1').append(heading,d);
+ function enter(){d.remove();gardenEntryApproved=true;try{go(1)}finally{gardenEntryApproved=false}}
  function choose(id,w){try{if(currentId!==null){stored[currentId]=current;localStorage.setItem('pv_garden_worlds',JSON.stringify(stored))}localStorage.setItem('phonevault_garden_v1',JSON.stringify(w));enter()}catch(e){alert('Не удалось открыть мир: проверьте свободное место.')}}
  const box=d.querySelector('#gardenWorldList');if(!list.size)box.textContent='Пока нет сохранённых миров.';
  for(const [id,w] of list){
@@ -568,9 +568,8 @@ function showGardenChooser(){
  const del=document.createElement('button');del.type='button';del.textContent='Удалить';del.style.cssText='flex-shrink:0;color:#d65b5b;padding:12px 8px';del.setAttribute('aria-label','Удалить мир '+id);
  del.onclick=()=>{if(!confirm('Удалить мир '+id+'? Весь его прогресс будет потерян. Отменить удаление нельзя.'))return;try{const worlds=pvRead('pv_garden_worlds');delete worlds[id];localStorage.setItem('pv_garden_worlds',JSON.stringify(worlds));const live=pvRead('phonevault_garden_v1');if(valid(live)&&String(live.worldId??live.seed)===id)localStorage.removeItem('phonevault_garden_v1');d.remove();showGardenChooser();}catch(e){alert('Не удалось удалить мир.')}};
  row.append(b,del);box.append(row)}
- d.querySelector('#gardenCancel').onclick=()=>d.close();
  d.querySelector('#gardenCreate').onclick=()=>{const survival=d.querySelector('#gardenNewSurvival').checked;enter();const f=moduleFrames[1];f.addEventListener('load',()=>{try{const doc=f.contentDocument;const c=doc.getElementById('survival');if(c)c.checked=survival;f.contentWindow.newWorld()}catch(e){alert('Не удалось создать мир.')}},{once:true})};
- d.showModal();
+
 }
 
 function switchModule(i){if(activeModule===1&&i!==1){try{moduleFrames[1].contentWindow.eval('if(s)save()')}catch{};moduleFrames[1].remove();delete moduleFrames[1]}if(activeModule===7&&i!==7){moduleFrames[7].remove();delete moduleFrames[7]}if(i!==1)flushCoins();activeModule=i;for(const [k,f] of Object.entries(moduleFrames))f.hidden=+k!==i;document.body.classList.toggle('pv-garden',i===1);document.body.classList.toggle('pv-module',[0,1,7].includes(i));if([0,1,7].includes(i)){if(!moduleFrames[i]){let f=document.createElement('iframe');f.className='pv-frame';f.title=NAVI[i][1];f.addEventListener('load',syncModuleTheme);f.srcdoc=moduleSources[i];document.body.append(f);moduleFrames[i]=f}moduleFrames[i].hidden=false}let b=$('pvExit');if(b)b.hidden=i!==1;}
@@ -583,4 +582,4 @@ if(!S.baseSys)S.baseSys=sysDark()?'d':'l';
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{scale();render()})}catch(e){}
 try{S.tasks.forEach(x=>{delete x.off});scale();go(8);$('startupHelp').remove();if(storageIssue){const n=document.createElement('div');n.className='sub';n.style.padding='0 1.1rem';n.textContent='Хранилище недоступно или данные не читаются. Изменения не сохраняются; исходные данные не перезаписаны.';document.body.prepend(n)}boot()}catch(e){$('ld')?.remove();console.error(e);$('startupStatus').textContent='Ошибка инициализации: '+e.message;}
 
-</script><button id="pvExit" hidden onclick="go(8)">‹ Выход</button></body></html>
+</script><button id="pvExit" hidden onclick="go(1)">‹ Миры</button></body></html>
